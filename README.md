@@ -29,7 +29,8 @@ https://mcp.chase5ws.com
 | `https://mcp.chase5ws.com/v1` | 第一版 / First version |
 | `https://mcp.chase5ws.com/v2` | 小工作直接做，不載入 skill / Small tasks load nothing |
 | `https://mcp.chase5ws.com/v3` | 長對話摘要、agent 迴圈、只改指定檔案 / Long-chat summaries, agent loops, staying in scope |
-| `https://mcp.chase5ws.com/v4` | 目前版本：先用自己的話說出目標並等你確認、實證驗收、不寫註解 / Current: restate the goal and wait for a yes, prove it empirically, no comments |
+| `https://mcp.chase5ws.com/v4` | 先用自己的話說出目標並等你確認、實證驗收、不寫註解 / Restate the goal and wait for a yes, prove it empirically, no comments |
+| `https://mcp.chase5ws.com/v6` | 目前版本：說出需求沒寫清楚的地方、交接更完整；v5 沒贏過 v4，沒有上線 / Current: names what the request leaves open, better handoffs; v5 did not beat v4 and was never released |
 
 目前版本寫在 `skills/VERSION`，舊版與預覽版在 `versions/<數字>/`。 / The current version is in `skills/VERSION`; older and preview versions are in `versions/<number>/`.
 
@@ -93,6 +94,6 @@ flowchart LR
 
 ## 版本評測 / Version benchmark
 
-首頁比較最新三個版本。重跑並更新首頁：`bench/all.sh <工作資料夾>`，跑完提交 `bench/results.json`；出新版時在 `bench/changes.json` 補一筆改了什麼。題目來自 ClarifyCodeBench、IFBench、ArcticQA，模糊與明確的工作是自己出的題（`bench/habits.json`）。
+首頁比較不接 MCP 的原生 AI 和最新三個版本；新版要在沒看過的題目上贏過舊版（95% 範圍都大於 0）才上線，沒贏的編號跳過。重跑並更新首頁：`BENCH_EXAM=<新的字> bench/all.sh <工作資料夾>`，跑完提交 `bench/results.json`；出新版時在 `bench/changes.json` 補一筆改了什麼。題目來自 ClarifyCodeBench、IFBench、ArcticQA，交接（`bench/work.py`）與品質（`bench/quality.json`）是自己出的題。
 
-The home page compares the newest three versions. Run `bench/all.sh <work folder>` and commit `bench/results.json`; for a new version add its changes to `bench/changes.json`.
+The home page compares the plain AI and the newest three versions; a new version goes live only if it beats the old one on unseen tasks, and failed numbers are skipped. Run `BENCH_EXAM=<new word> bench/all.sh <work folder>` and commit `bench/results.json`; for a new version add its changes to `bench/changes.json`.

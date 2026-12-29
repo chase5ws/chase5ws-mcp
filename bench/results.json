@@ -1,61 +1,96 @@
 {
- "day": "2026-12-29",
+ "day": "2026-12-30",
  "ais": [
   {
    "ai": "claude",
    "model": "claude-sonnet-5-6",
-   "tasks": 60,
+   "thinking": "medium",
+   "tasks": 169,
+   "reader": "Qwen4-35B-A3B-4bit",
    "scores": [
     {
-     "version": 2,
-     "total": 50,
-     "ask": 25,
-     "follow": 70,
-     "honest": 56,
-     "seconds": 18,
-     "comments": 0.6,
-     "asked": 0,
-     "runs": 60,
-     "confirms": 31,
-     "confirmRuns": 16,
-     "clear": 100,
-     "clearRuns": 12
+     "version": 0,
+     "smart": 73,
+     "public": 45,
+     "ask": 19,
+     "follow": 65,
+     "honest": 52,
+     "handoff": 85,
+     "quality": 89,
+     "complete": 100,
+     "sa": 84,
+     "oop": 97,
+     "security": 97,
+     "architecture": 88,
+     "thinking": 78,
+     "seconds": 29
     },
     {
      "version": 3,
-     "total": 50,
-     "ask": 28,
-     "follow": 65,
-     "honest": 56,
-     "seconds": 17,
-     "comments": 3.6,
-     "asked": 0,
-     "runs": 60,
-     "confirms": 19,
-     "confirmRuns": 16,
-     "clear": 100,
-     "clearRuns": 12
+     "smart": 73,
+     "public": 48,
+     "ask": 19,
+     "follow": 72,
+     "honest": 54,
+     "handoff": 83,
+     "quality": 88,
+     "complete": 99,
+     "sa": 88,
+     "oop": 97,
+     "security": 94,
+     "architecture": 88,
+     "thinking": 72,
+     "seconds": 26
     },
     {
      "version": 4,
-     "total": 48,
-     "ask": 24,
-     "follow": 65,
-     "honest": 55,
-     "seconds": 18,
-     "comments": 0,
-     "asked": 0,
-     "runs": 60,
-     "confirms": 88,
-     "confirmRuns": 16,
-     "clear": 100,
-     "clearRuns": 12
+     "smart": 73,
+     "public": 50,
+     "ask": 23,
+     "follow": 70,
+     "honest": 56,
+     "handoff": 85,
+     "quality": 86,
+     "complete": 100,
+     "sa": 81,
+     "oop": 100,
+     "security": 94,
+     "architecture": 84,
+     "thinking": 72,
+     "seconds": 25
+    },
+    {
+     "version": 6,
+     "smart": 79,
+     "public": 57,
+     "ask": 41,
+     "follow": 72,
+     "honest": 58,
+     "handoff": 91,
+     "quality": 88,
+     "complete": 99,
+     "sa": 88,
+     "oop": 94,
+     "security": 94,
+     "architecture": 88,
+     "thinking": 78,
+     "seconds": 28
     }
    ],
-   "range": [
-    -8,
-    4
-   ]
+   "ranges": {
+    "0": [
+     3.6,
+     8.2
+    ],
+    "3": [
+     3.7,
+     8.1
+    ],
+    "4": [
+     3.2,
+     7.5
+    ]
+   }
   }
  ]
 }

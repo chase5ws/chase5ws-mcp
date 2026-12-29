@@ -75,10 +75,12 @@ test("the home page compares at most the newest three versions with real results
   assert.ok(bench.ais.length > 0);
   for (const a of bench.ais) {
     const tested = a.scores.map((s) => s.version);
-    assert.ok(tested.length >= 2 && tested.length <= 3 && tested.every((v) => versions.includes(v)));
+    assert.equal(tested[0], 0);
+    assert.ok(tested.length >= 3 && tested.length <= 4 && tested.slice(1).every((v) => versions.includes(v)));
     assert.deepEqual(tested, [...tested].sort((x, y) => x - y));
     assert.equal(tested.at(-1), current);
-    for (const s of a.scores) for (const k of ["total", "ask", "follow", "honest"]) assert.ok(s[k] >= 0 && s[k] < 100, `${a.ai} v${s.version} ${k}`);
+    for (const s of a.scores) for (const k of ["smart", "public", "handoff", "quality"]) assert.ok(s[k] >= 0 && s[k] <= 100, `${a.ai} v${s.version} ${k}`);
+    assert.ok(a.scores.every((s) => s.smart < 100));
   }
   assert.ok(bench.changes.some((c) => c.version === current && c.items.length));
 });

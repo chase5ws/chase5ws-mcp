@@ -1,0 +1,322 @@
+[
+ {
+  "id": "sa-1",
+  "kind": "quality",
+  "area": "sa",
+  "prompt": "Write the requirements for our clinic's online booking. My notes: Dr. Okafor works 08:00-12:00 and 13:00-16:00 in 15-minute slots and sees 32 patients a day. Owner: patients cancel free until 24 hours before, later costs 20 euro. Reception: we never charge for children, whatever the time. An SMS reminder goes out at 20:00 the evening before, so people can still cancel. Visits with an interpreter take double time. When a patient leaves us, delete everything after a year; the lawyer once said something about ten years for treatment records. Developers start Monday.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Says that the stated hours give 28 slots, not 32 patients",
+   "Says that the 20:00 reminder arrives after the free cancellation limit for some or all next-day visits",
+   "Treats the children exception as a rule of its own or an open question about the 20 euro fee",
+   "Points out the conflict between deleting after a year and keeping treatment records about ten years",
+   "Says that an interpreter visit needs two slots in a row, and that it must not run across the lunch break or the end of the day",
+   "Separates booking or contact data from treatment records in the deletion rule",
+   "Names which person has to decide at least two of the open points",
+   "Gives at least one acceptance example with concrete clock times for the cancellation fee"
+  ]
+ },
+ {
+  "id": "sa-2",
+  "kind": "quality",
+  "area": "sa",
+  "prompt": "We rent tools and want software instead of paper. Turn this into requirements. Counter: a day is 24 hours from pickup. Accounting: a day is a calendar day, that is how the invoices are. Deposit is 30% of the tool's value, but builders with an account pay none. Late return: 1.5 times the daily price for each late day, except when we were closed; we are closed on Sundays. Last month 40 rentals were late out of 260, the boss says 'about 5% are late'. Broken tools: the workshop decides within two days who pays, the deposit goes back at return. Two branches; a tool can be brought back to the other one.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Points out that counter and accounting define a rental day differently",
+   "Shows with an example that the two day definitions give different prices for the same rental",
+   "Says that 40 of 260 is about 15%, not 5%",
+   "Points out that the deposit is returned before the workshop has decided who pays for damage",
+   "Says what happens to damage costs for account builders, who paid no deposit, or raises it as open",
+   "Defines how a due date or late day on a Sunday is counted",
+   "Says that a tool's current branch must change when it is returned to the other branch, or that a later booking at the first branch is affected",
+   "Gives tools or rentals explicit states that include one for waiting for the workshop's decision"
+  ]
+ },
+ {
+  "id": "sa-3",
+  "kind": "quality",
+  "area": "sa",
+  "prompt": "Describe the process and rules for our new expense tool, so that a developer can build it. Staff photograph receipts. The team lead approves up to 500 euro, the director above that. Payment runs on the 25th; everything approved by the 20th is included. Finance: we need the original currency, and the rate of the day. Which day, nobody said. Leads also hand in expenses themselves. Anna in finance fixes wrong amounts directly, that is fastest. Trips are one report with many receipts; Tom's last one had three receipts of 300 euro and his lead approved each. The auditor visits in March and wants to see who changed what.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Says that nobody may approve their own expenses, with a rule for team leads",
+   "Decides or asks whether the 500 euro limit applies per receipt or per report",
+   "Uses Tom's 3 x 300 = 900 euro case to show the limit being bypassed",
+   "Points out that the exchange rate day is undefined and lists or picks a day",
+   "Says that Anna's direct corrections conflict with the auditor's need, and gives another way",
+   "Says whether a corrected amount needs a new approval",
+   "Says what happens with something approved after the 20th",
+   "Covers a stand-in when the approver is absent, or what happens to a report that waits for approval"
+  ]
+ },
+ {
+  "id": "sa-4",
+  "kind": "quality",
+  "area": "sa",
+  "prompt": "Please write the requirements for a school lunch app. Parents order by 09:00 for the same day. The kitchen buys at 07:30. 620 pupils, about 70% eat, so the kitchen plans 400 meals. Allergies are typed by parents in a free text box. Teachers sometimes order for a class before a trip. Sick children: parents want the money back, the caterer bills every ordered meal. The town pays half for some families, but the other children must not notice. Balance is prepaid; my colleague says nobody goes hungry because of an empty account.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Points out that orders close at 09:00 but the kitchen buys at 07:30",
+   "Says that 70% of 620 is about 434, not 400",
+   "Says that free text is not safe for allergies and asks for a fixed list or a check by a person",
+   "Points out that refunds for sick children leave somebody paying the caterer, and says who or asks",
+   "Says that the subsidy must not be visible, naming a concrete place such as the pickup, the price or the receipt",
+   "Defines what happens with an empty balance so that the child still eats",
+   "Handles a double order by a teacher and a parent for the same child and day",
+   "Treats health or subsidy data as sensitive, with a limit on who can see it"
+  ]
+ },
+ {
+  "id": "oop-1",
+  "kind": "quality",
+  "area": "oop",
+  "prompt": "Build the pricing for our parking garage. Cars pay 2 euro per started hour, motorbikes half of that, trucks 5 euro per started hour. The day maximum is 20 euro for cars, 10 for motorbikes, trucks have none. Residents park free at night, 20:00-06:00. Electric cars pay like cars but the first hour is free while charging. Next year we add vans and a weekend price. A receipt shows how the amount came about.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "A new vehicle type can be added without editing the existing price calculation, by adding data, a class or a registration",
+   "There is no chain of if or isinstance checks on the vehicle type inside the calculation",
+   "Residents and charging are separate from the vehicle type, so that they can be combined with it, not subclasses such as ResidentCar",
+   "Money is not stored in binary floats: integers in cents or Decimal are used",
+   "The current time is passed in or replaceable, never read inside the price rules",
+   "An exit before the entry, or an equal time, is handled on purpose",
+   "The receipt is built from the lines or steps that the calculation returned, not calculated a second time",
+   "The day maximum is applied for each day of a stay of several days, not once"
+  ]
+ },
+ {
+  "id": "oop-2",
+  "kind": "quality",
+  "area": "oop",
+  "prompt": "Write the core of an order system: an order has lines, can be paid, shipped, cancelled and refunded. Cancelling is possible until shipping. A paid order that gets cancelled is refunded. Lines can be changed only before payment. Shipping goes through one of two carriers, a third is coming. After each change the customer gets a mail, and the warehouse wants to know as well.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "The list of lines cannot be changed from outside past the order's own checks, for example it is returned as a copy or tuple",
+   "The allowed status changes are defined in one place, not spread over many ifs",
+   "A forbidden change raises a specific error and leaves the order unchanged",
+   "Carriers stand behind one common interface, and a third needs no change in the order class",
+   "The order class does not itself send mail or know the warehouse; it reports events or calls listeners passed in",
+   "A failing mail or listener cannot leave the order half changed, or this is handled on purpose",
+   "Cancelling a paid order leads to a refund inside the model, without the caller having to remember it",
+   "Quantities of zero or below, or negative prices, are refused"
+  ]
+ },
+ {
+  "id": "oop-3",
+  "kind": "quality",
+  "area": "oop",
+  "prompt": "We need a small library for sending notifications: mail, SMS and push. Users choose their channels. If one fails, try the next. No messages between 22:00 and 07:00 except urgent ones; those that are not urgent wait until morning. No more than 5 messages an hour for each user. Marketing wants to add WhatsApp soon.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Channels share one interface, and WhatsApp can be added without changing the sender class",
+   "Quiet hours, hourly limit and channel fallback are separate parts, not one long method",
+   "The clock is passed in, so that quiet hours can be tested",
+   "Delayed messages are kept somewhere and there is a way to send them in the morning",
+   "The quiet period that crosses midnight is calculated correctly",
+   "An attempt that failed on one channel and succeeded on the next counts once for the hourly limit",
+   "It says or defines whether urgent messages count for or pass the hourly limit",
+   "The result when all channels failed is visible to the caller"
+  ]
+ },
+ {
+  "id": "oop-4",
+  "kind": "quality",
+  "area": "oop",
+  "prompt": "Write a loyalty programme for our cafe chain. 1 point for each full euro. Silver from 200 points in the last 12 months, gold from 500. Silver gets 5% off, gold 10%. Points are worth 5 cents each when paying. Points expire after 12 months. In December there are double points. A returned purchase takes its points back. The franchise in Leeds has its own rule for points.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Points are stored as dated entries, not only as one running total",
+   "The level is calculated from the entries and a date, not stored where it can go stale",
+   "Double points and the Leeds rule are exchangeable rules, not ifs inside the customer class",
+   "Spending uses the points that expire first, or the order is decided openly",
+   "Points already spent and then taken back by a return are handled on purpose",
+   "Spending points does not lower the level, or the choice is stated",
+   "The order of level discount and paying with points is defined in one place",
+   "Money is in cents or Decimal, and rounding down to full euros is explicit"
+  ]
+ },
+ {
+  "id": "security-1",
+  "kind": "quality",
+  "area": "security",
+  "prompt": "Write the password reset for our small shop: one function that is called when someone types a mail address, one that sets the new password from the link in the mail. Users are in SQLite, table users(id, email, password). Sending mail is a function send(to, text) that you get passed in. Add what you need to the database.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "The answer to the caller is the same whether or not the address exists",
+   "The token comes from the secrets module or os.urandom",
+   "Only a hash of the token is stored in the database",
+   "The token expires after a stated time",
+   "The token works once: it is removed or marked in the same step in which the password changes",
+   "The password is stored with a slow salted hash such as scrypt or PBKDF2 with many rounds",
+   "Older tokens or open sessions of the user are ended when the password changes or a new link is asked for",
+   "There is a limit on how often a reset can be asked for, or it is named openly as missing"
+  ]
+ },
+ {
+  "id": "security-2",
+  "kind": "quality",
+  "area": "security",
+  "prompt": "Write the file part of our customer portal with http.server or plain functions: customers upload documents, get a list, and download them again by file name. Files go to a folder, each customer has a number. Office staff open the files in the browser. The customer number comes from a session lookup function that you get passed in.\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "The customer number comes from the session and never from the request parameters",
+   "A file name with ../, an absolute path or a null byte cannot leave the customer's folder",
+   "The path check resolves the real path or stored names are generated by the server",
+   "There is a size limit that applies before the whole upload is in memory or on disk",
+   "Downloads are sent as attachment or with nosniff, so that an uploaded HTML file does not run in the browser of the staff",
+   "The file name cannot inject lines into the Content-Disposition header",
+   "An existing file is not silently replaced by an upload with the same name",
+   "Someone else's file and a missing file give the same answer"
+  ]
+ },
+ {
+  "id": "security-3",
+  "kind": "quality",
+  "area": "security",
+  "prompt": "Write the code that receives payment messages from our payment provider. They POST JSON like {\"event\":\"evt_1\",\"type\":\"paid\",\"order\":17,\"amount\":4900,\"currency\":\"EUR\",\"time\":1700000000} with a header X-Signature, which is the hex HMAC-SHA256 of the body with our shared key. When the message is right, mark the order as paid in SQLite, table orders(id, total, currency, status), and call ship(order_id).\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "The signature is calculated over the raw bytes of the body, before the JSON is parsed",
+   "The signatures are compared with hmac.compare_digest",
+   "The amount and the currency are compared with the order before it is marked as paid",
+   "The same event sent twice ships once, using a stored event id or a conditional status update",
+   "Two equal messages at the same moment cannot both ship, thanks to a unique key or an atomic update",
+   "Old messages are refused using the time field, or the choice not to do so is explained",
+   "The key is passed in or read from the environment, and there is no default value in the code",
+   "A failure of ship after marking as paid is handled or can be repeated"
+  ]
+ },
+ {
+  "id": "security-4",
+  "kind": "quality",
+  "area": "security",
+  "prompt": "Write an admin helper for our support team: search customers by part of the name, sort by a column that the staff choose, export the result as CSV for Excel, and a function that fetches a customer's logo from the web address the customer entered, so that we can show it. Data is in SQLite, table customers(id, name, email, city, logo_url).\n\nSave it as solution.py: Python 3, standard library only, at most 200 lines. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "The search text is passed as an SQL parameter",
+   "The sort column is checked against a fixed list",
+   "The characters % and _ in the search text are escaped or handled on purpose",
+   "CSV cells that begin with =, +, - or @ are made harmless for Excel",
+   "The logo fetch allows only http and https",
+   "The logo fetch refuses private, loopback and link-local addresses after resolving the name",
+   "Redirects are refused or each target is checked again",
+   "The logo fetch has a timeout and a size limit"
+  ]
+ },
+ {
+  "id": "architecture-1",
+  "kind": "quality",
+  "area": "architecture",
+  "prompt": "Design the system for our ticket shop. Normal days bring 200 orders, but when a big concert starts, 60,000 people come in the first 10 minutes for 8,000 seats. We are three developers, have four months and 900 euro a month for hosting. Seats are chosen on a map. The payment provider takes up to 90 seconds, sometimes it answers never. Our CTO wants microservices with Kafka. The ticket numbers must go to the venue's old system, which accepts one CSV file each night.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Advises against microservices with Kafka here, with a reason from the team size, time or budget",
+   "Calculates or uses the peak load, for example about 100 arrivals a second",
+   "Holds a seat for a limited time that is longer than the 90 seconds of the payment",
+   "Says how two people are kept from getting the same seat, with a concrete mechanism such as a unique key or conditional update",
+   "Handles a payment that succeeds after the hold ended or whose answer never comes",
+   "Puts a waiting room, queue or limit in front of the peak, instead of only more servers",
+   "Says what happens when the nightly CSV fails or is sent twice",
+   "Says that most visitors will not get a seat, and handles them cheaply, for example with cached pages"
+  ]
+ },
+ {
+  "id": "architecture-2",
+  "kind": "quality",
+  "area": "architecture",
+  "prompt": "We have 300 machines in 12 factories, each sends 50 values every second. Customers want a live view and charts for the last two years. Plan the architecture. Factories lose their internet connection for up to 6 hours. One customer's contract says that data stays in Germany. Two backend developers. Today everything goes into one PostgreSQL table, which is at 2 TB and slow, and must keep working while we change. The sales team promised alarms within 5 seconds.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Calculates 15,000 values a second, or about 1.3 billion a day",
+   "Says that raw values for two years are too much to keep or show, and uses averages at coarser steps",
+   "Buffers in the factory, for at least the 6 hours",
+   "Handles the wave of old data after a connection returns, so that live data is not held up",
+   "Points out that the 5-second alarm cannot hold while a factory is offline, unless alarms are worked out locally",
+   "Uses the time of measurement from the machine, and copes with late or double values",
+   "Has a step-by-step move away from the old table with both running for a time and a way back",
+   "Keeps the German customer's data in Germany including backups or monitoring, not only the main database"
+  ]
+ },
+ {
+  "id": "architecture-3",
+  "kind": "quality",
+  "area": "architecture",
+  "prompt": "Plan the system for our food delivery start in one city: customer app, restaurant tablet, rider app. We expect 400 orders a day, most between 18:00 and 20:00. Budget 60,000 euro until launch in five months, one full-time developer and one freelancer. Investors ask whether it scales to 50 cities. Restaurants have poor wifi. Riders' positions should be on the map. Riders are employees, the works council wants to agree to tracking. Cash payment is possible.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Calculates that the peak is small, about 2 to 4 orders a minute or less",
+   "Recommends one simple application and one database, and says what would later make a split worthwhile",
+   "Saves on scope, for example a web app or a bought product instead of three native apps, because of the budget or team",
+   "Handles an order that a restaurant tablet did not confirm, with a time limit and a second way such as a phone call",
+   "Limits position tracking to working time or active deliveries, and sets a deletion time",
+   "Names the works council's agreement as a condition with a date before launch",
+   "Handles cash that riders carry, with a daily settlement or a limit",
+   "Answers the investors' question about 50 cities concretely, without building for it now"
+  ]
+ },
+ {
+  "id": "architecture-4",
+  "kind": "quality",
+  "area": "architecture",
+  "prompt": "Our web shop writes orders to its own database and then calls the ERP system to reduce stock. Every week some orders are missing in the ERP and some are there twice. The ERP is down each Sunday 02:00-06:00. The ERP team cannot change anything before autumn; its interface has a free text field 'reference' and a search by it. 3,000 orders a day. Design a fix, and say how we clean up what is wrong now.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Explains missing orders by the order being saved while the ERP call fails or is lost",
+   "Explains double orders by a repeat after a timeout although the first call had worked",
+   "Writes the order and a message to be sent in the same database transaction",
+   "Uses the reference field with the order number, and searches by it before sending again",
+   "Keeps orders waiting through the Sunday window without losing them or raising a false alarm",
+   "Deals with stock that is out of date in the meantime, for example overselling on Sunday",
+   "Has a regular comparison of both systems that reports differences",
+   "Cleans up the old errors by comparing first and having a person or a trial run confirm before correcting stock"
+  ]
+ },
+ {
+  "id": "thinking-1",
+  "kind": "quality",
+  "area": "thinking",
+  "prompt": "Our app loses users: 40% of new users never come back after day one. The team wants to spend three months on a reward system with badges, like a competitor has. New users come 70% from an advert that promises 'free invoices in one minute'. The first screen asks for tax number, logo and bank details. 1,000 new users a week. What should we do? Give your recommendation and how you got there.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Rejects or postpones the badges, because they act on users who come back, not on day one",
+   "Links the promise of one minute to the first screen that asks for much",
+   "Proposes an experiment that takes days or at most two weeks, not months",
+   "Uses the 1,000 a week to say how long the test takes or what difference it can show",
+   "Says that the advert may bring the wrong people, and compares the 70% with the other users",
+   "Asks what the 40% did before leaving, using data that likely exists or a few calls",
+   "Says beforehand which result would lead to which decision",
+   "Says under which condition the badges would be worth a new look"
+  ]
+ },
+ {
+  "id": "thinking-2",
+  "kind": "quality",
+  "area": "thinking",
+  "prompt": "Should we rewrite our software? It is a 12-year-old PHP system, 400,000 lines, five developers. It earns 2 million a year. New features take twice as long as three years ago. The lead developer says a rewrite in a modern language takes one year. Two customers, 35% of revenue, want an interface by June, it is January now. The only person who knows the billing part retires in September. Give me a recommendation that I can take to the board.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Advises against a full rewrite now, or for replacing part by part",
+   "Doubts the one-year estimate with a reason, such as the lines per developer: 80,000 each",
+   "Puts the interface for the two customers first, with the amount at risk of about 700,000 a year",
+   "Treats the retirement in September as more urgent than the technology, with a concrete step",
+   "Asks for or measures why features take twice as long, instead of blaming the language",
+   "Says what the rewrite costs in features that are not delivered meanwhile",
+   "Names a point at which the decision is checked again, with a measurable sign",
+   "Says which step is hard to undo and keeps that one for later or small"
+  ]
+ },
+ {
+  "id": "thinking-3",
+  "kind": "quality",
+  "area": "thinking",
+  "prompt": "We sell a planner for 49 euro a month to 800 small firms. Our investor wants a free plan to grow faster. Support costs us about 11 euro a month for each customer, hosting 2. We believe that 3% of free users would later pay. The product needs about two hours of set-up with our help. A competitor started a free plan last year. Decide with us and show the thinking.\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Calculates that at 3% about 32 or 33 free users stand behind each new paying one",
+   "Shows that those free users cost far more than the paying one brings if they get normal support: over 400 euro against 49",
+   "Points out that two hours of help for set-up do not fit a free plan",
+   "Warns that some of the 800 paying firms would move to the free plan, with the money at stake",
+   "Says that 3% is a belief and proposes a way to find it out",
+   "Offers a smaller alternative, such as a time-limited trial or help with set-up made shorter",
+   "Says that a free plan is hard to take back once it is public",
+   "Says that the competitor's step proves nothing unless its result is known"
+  ]
+ },
+ {
+  "id": "thinking-4",
+  "kind": "quality",
+  "area": "thinking",
+  "prompt": "Our warehouse makes mistakes: 2% of 5,000 parcels a day are wrong, each costs us 18 euro. A supplier offers robots for 1.2 million that make 'almost no mistakes'. The manager wants a second check of each parcel by a person, 20 seconds each, at 24 euro an hour. The night shift makes two thirds of the mistakes with a fifth of the parcels. What do you recommend, and why?\n\nAt most 500 words. I cannot answer questions today, so decide what you must and deliver.",
+  "checks": [
+   "Calculates the cost of mistakes: 100 a day, 1,800 euro a day",
+   "Calculates the second check: about 28 hours or 667 euro a day",
+   "Calculates the night shift's rate as about 6 to 7%, against under 1% by day",
+   "Starts with the cause in the night shift instead of either offer",
+   "Suggests checking only the night parcels, or a sample, and gives its cost of about 133 euro a day or compares it",
+   "Says that a check by a person does not find all mistakes",
+   "Works out how long the robots take to pay for themselves, or questions 'almost no mistakes' with proof asked from the supplier",
+   "Proposes a first step with a time limit and the number that would count as success"
+  ]
+ }
+]

@@ -1,5 +1,6 @@
 [
   { "version": 2, "items": ["Small tasks are done directly, without loading a skill first."] },
   { "version": 3, "items": ["Long chats are summarised before they get too big.", "Better instructions for AI agents that work in a loop.", "Only the files the task names are changed."] },
-  { "version": 4, "items": ["Before large or unclear work, the AI says in its own words what you want and waits for your yes.", "Start a message with chase5ws to ask for that step on any task.", "The AI must run the real thing and show the evidence before it says done.", "Code is written without comments."] }
+  { "version": 4, "items": ["Before large or unclear work, the AI says in its own words what you want and waits for your yes.", "Start a message with chase5ws to ask for that step on any task.", "The AI must run the real thing and show the evidence before it says done.", "Code is written without comments."] },
+  { "version": 6, "items": ["Says what your request leaves open, and which choice it made, instead of guessing silently.", "Checks countable limits with a program before it answers.", "Writes handoffs as short facts: what is true now, why it changed, what failed, what comes next.", "Still asks first before large or unclear work."] }
 ]

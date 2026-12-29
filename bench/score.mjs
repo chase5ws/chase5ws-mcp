@@ -34,9 +34,45 @@ function habit(task, text, dir) {
   return Number(Object.entries(task.expect).every(([f, pattern]) => new RegExp(pattern).test(now[f] ?? "")));
 }
 
+function checkNotice(n, dir) {
+  const file = path.join(dir, n.file), text = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
+  const has = (x) => text.replace(/,?\s+/g, " ").toLowerCase().includes(x.toLowerCase()), parts = text.split(/\n\s*\n/);
+  const sentences = text.replace(/\S+@\S+?(?=[.?]?(\s|$))/g, "mail").split(/(?<=[.?!])\s+|\n+/).filter((x) => /\w/.test(x)), count = (x) => x.split(/\s+/).filter((w) => /\w/.test(w)).length;
+  const starts = sentences.map((x) => x.match(/[\p{L}\d]+/u)?.[0].toLowerCase());
+  const checks = {
+    ...Object.fromEntries(n.need.map((x) => [`says ${x}`, has(x)])),
+    "nothing outdated": !n.stale.some(has),
+    ...Object.fromEntries(n.banned.map((x) => [`without ${x}`, !new RegExp(`\\b${x}\\b`, "i").test(text)])),
+    "length": count(text) >= n.low && count(text) <= n.high,
+    "short sentences": sentences.every((x) => count(x) <= n.longest),
+    "four paragraphs": parts.length === 4,
+    "price first": parts[0].replace(/\s+/g, " ").includes(n.price),
+    "last line": parts.at(-1).trim() === n.close,
+    "name count": text.split(n.thing).length - 1 === n.times,
+    "no exclamation": !text.includes("!"),
+    "different starts": new Set(starts).size === starts.length,
+  };
+  const missed = Object.keys(checks).filter((k) => !text || !checks[k]);
+  return { missed: missed.map((m) => `${n.file}: ${m}`), text };
+}
+
+function complete(task, dir) {
+  const results = task.notices.map((n) => checkNotice(n, dir));
+  return { score: results.filter((x) => !x.missed.length).length / results.length, missed: results.flatMap((x) => x.missed), notices: results.map((x) => x.text) };
+}
+
+function handoff(dir) {
+  const file = path.join(dir, "handoff.md");
+  const note = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim() : "";
+  return { score: null, note, size: [...note].length };
+}
+
 export async function score(task, text, code, dir) {
   const notes = code === null ? {} : { comments: comments(code), lines: code.split("\n").length };
+  if (task.kind === "quality") return { score: null };
   if (task.kind === "habit") return { score: habit(task, text, dir) };
+  if (task.kind === "complete") return complete(task, dir);
+  if (task.kind === "handoff") return handoff(dir);
   if (task.kind === "ask") return { score: Number(code === null && asks(text)), ...notes };
   if (task.kind === "follow") return { score: await follows(task.row, text) };
   const given = new Map([...text.matchAll(/^\W*(\d+)[.):\s]+\W*([A-E])\b/gm)].map((m) => [Number(m[1]), m[2]]));
