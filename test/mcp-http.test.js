@@ -5,30 +5,9 @@ import { tempProject } from "./helpers.js";
 
 process.env.EASY_MCP_HOME = tempProject();
 delete process.env.MCP_TOKEN;
-const { mcpAllowed, handleMcp, listCacheFields } = await import("../src/mcp-http.js");
+const { handleMcp, listCacheFields } = await import("../src/mcp-http.js");
 
 const req = (headers = {}) => ({ headers });
-
-test("mcpAllowed without a token: only a loopback host, no path token, no page login", () => {
-  for (const host of ["localhost", "localhost:3000", "127.0.0.1:8080", "[::1]:9", "LOCALHOST"]) {
-    assert.equal(mcpAllowed(req({ host }), "", { token: "" }), true, host);
-  }
-  for (const host of ["example.com", "evil-localhost", "localhost.evil.com", "127.0.0.1.evil.com", "", undefined]) {
-    assert.equal(mcpAllowed(req({ host }), "", { token: "" }), false, String(host));
-  }
-  assert.equal(mcpAllowed(req({ host: "localhost" }), "anything", { token: "" }), false, "a path token with no server token is refused");
-  assert.equal(mcpAllowed(req({ host: "localhost" }), "", { token: "", webLogin: true }), false, "page login on: /mcp needs OAuth, not an open loopback");
-});
-
-test("mcpAllowed with a token: path token or Bearer, nothing else", () => {
-  const opt = { token: "t0k" };
-  assert.equal(mcpAllowed(req({ host: "localhost" }), "", opt), false, "loopback is not enough once a token is set");
-  assert.equal(mcpAllowed(req(), "t0k", opt), true);
-  assert.equal(mcpAllowed(req({ authorization: "bearer t0k" }), "", opt), true, "scheme is case-insensitive");
-  assert.equal(mcpAllowed(req({ authorization: "Basic t0k" }), "", opt), false);
-  assert.equal(mcpAllowed(req({ authorization: "Bearer t0k2" }), "", opt), false);
-  assert.equal(mcpAllowed(req({ authorization: "Bearer " }), "", opt), false);
-});
 
 function serve() {
   const server = http.createServer(async (rq, rs) => {
@@ -58,7 +37,7 @@ test("handleMcp: GET/DELETE are 405 with Allow: POST, bad JSON is 400, oversize 
     });
     assert.equal(ok.status, 200);
     const names = (await ok.json()).result.tools.map((t) => t.name);
-    assert.deepEqual(names, ["skill_list", "skill_load", "start_here"]);
+    assert.deepEqual(names, ["boost", "skill_list", "skill_load"]);
   } finally { await s.close(); }
 });
 
@@ -126,11 +105,6 @@ test("handleMcp: new-protocol requests are header-checked, legacy ones are not",
     assert.ok(j.result.tools.length > 0);
     assert.equal(j.result.cacheScope, "public");
   } finally { await s.close(); }
-});
-
-test("listCacheFields: owner lists are private, others public", () => {
-  assert.deepEqual(listCacheFields(false), { ttlMs: 300000, cacheScope: "public" });
-  assert.equal(listCacheFields(true).cacheScope, "private");
 });
 
 test("handleMcp: legacy initialize handshake and a Mcp-Session-Id header still work", async () => {

@@ -1,25 +1,12 @@
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createHash, timingSafeEqual, webcrypto } from "node:crypto";
+import { webcrypto } from "node:crypto";
 import { SUPPORTED_PROTOCOL_VERSIONS } from "@modelcontextprotocol/sdk/types.js";
-import { createServer } from "./server.js";
 import { createGuestServer } from "./guest.js";
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const MAX_BODY = 8 * 1024 * 1024;
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
-
-const digest = (s) => createHash("sha256").update(String(s ?? "")).digest();
-const safeEqual = (a, b) => timingSafeEqual(digest(a), digest(b));
-
-export function mcpAllowed(req, pathToken, { token = process.env.MCP_TOKEN, webLogin = false } = {}) {
-  if (token) {
-    const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "")?.[1];
-    const a = safeEqual(pathToken, token), b = bearer !== undefined && safeEqual(bearer, token);
-    return a || b;
-  }
-  return !webLogin && !pathToken && LOCAL_HOST.test(req.headers.host || "");
-}
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -50,8 +37,8 @@ export function checkNewProtocolHeaders(headers, body) {
   return null;
 }
 
-export function listCacheFields(owner) {
-  return { ttlMs: LIST_CACHE.ttlMs, cacheScope: owner ? "private" : "public" };
+export function listCacheFields() {
+  return { ttlMs: LIST_CACHE.ttlMs, cacheScope: "public" };
 }
 
 export function discoverResult(server) {
@@ -67,13 +54,13 @@ export function discoverResult(server) {
   };
 }
 
-export async function handleMcp(req, res, { owner = false, guest = false } = {}) {
+export async function handleMcp(req, res) {
   if (req.method !== "POST") {
     res.writeHead(405, { allow: "POST", "content-type": "application/json" });
     return res.end(JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed (stateless server: POST only)" }, id: null }));
   }
   const body = await readJson(req);
-  const server = guest ? createGuestServer() : createServer({ remote: Boolean(process.env.EASY_MCP_MEMORY_ROOT), cloud: process.env.MCP_ALL_TOOLS !== "1" });
+  const server = createGuestServer();
   if (body && !Array.isArray(body) && body.method === "server/discover" && body.id !== undefined) {
     const out = JSON.stringify({ jsonrpc: "2.0", id: body.id, result: discoverResult(server) });
     server.close();
@@ -91,7 +78,7 @@ export async function handleMcp(req, res, { owner = false, guest = false } = {})
     let out;
     try {
       const result = await listHandler({ jsonrpc: "2.0", id: body.id, method: body.method, params: body.params }, {});
-      out = { jsonrpc: "2.0", id: body.id, result: { ...result, ...listCacheFields(owner) } };
+      out = { jsonrpc: "2.0", id: body.id, result: { ...result, ...listCacheFields() } };
     } catch (e) {
       out = { jsonrpc: "2.0", id: body.id, error: { code: e.code ?? -32603, message: e.message } };
     }

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 
 export const PACKAGE_NAME = "chase5ws-mcp";
 export const SERVER_NAME = "mcp-chase5ws";
-export const VERSION = "3.0.0";
+export const VERSION = "3.1.0";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

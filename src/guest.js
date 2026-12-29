@@ -2,12 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { PATHS, VERSION } from "./config.js";
+import { SERVER_NAME, VERSION } from "./config.js";
 import { readText } from "./lib/fs.js";
-import { SERVER_INFO } from "./server.js";
+import { authorRules, rulesMeta } from "./instructions.js";
 import { boostText, publicSkills, routes } from "./boost.js";
 
 export { boostText, publicIds, publicSkills, routes } from "./boost.js";
+
+const BASE = () => (process.env.PUBLIC_URL || "https://mcp.chase5ws.com").replace(/\/+$/, "");
+const SERVER_INFO = () => ({
+  name: SERVER_NAME, version: VERSION,
+  title: "Chase's MCP",
+  description: "Shared AI skills and rules, read-only.",
+  websiteUrl: BASE(),
+  icons: [
+    { src: `${BASE()}/favicon.png`, mimeType: "image/png", sizes: ["192x192"] },
+    { src: `${BASE()}/android-chrome-512x512.png?v=20261214a`, mimeType: "image/png", sizes: ["512x512"] },
+    { src: `${BASE()}/favicon.svg?v=20261220`, mimeType: "image/svg+xml", sizes: ["any"] },
+  ],
+});
+
+export const guideText = () => `${boostText()}\n\n## Rules (always on; RULES.md ${rulesMeta().updated || ""} #${rulesMeta().hash})\n${authorRules().map((r, i) => `${i + 1}. ${r}`).join("\n")}`;
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
@@ -40,9 +55,9 @@ const reply = (fn) => async (args) => {
 };
 
 export function createGuestServer() {
-  const server = new McpServer({ ...SERVER_INFO(), version: VERSION, title: "Chase's skills", description: "Shared AI skills, read-only." }, { instructions: boostText() });
+  const server = new McpServer(SERVER_INFO(), { instructions: guideText() });
   const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-  server.registerTool("boost", { title: "Start here", description: "If your instructions do not already contain \"Always-on: how to work\", call this first, before you answer any request, even one you can answer directly. Returns the working method that holds for the whole conversation and the table of which skill to load. Call it once only.", inputSchema: {}, annotations }, reply(boostText));
+  server.registerTool("boost", { title: "Start here", description: "If your instructions do not already contain \"Always-on: how to work\", call this first, before you answer any request, even one you can answer directly. Returns the working method that holds for the whole conversation and the table of which skill to load. Call it once only.", inputSchema: {}, annotations }, reply(guideText));
   server.registerTool("skill_list", { title: "List skills", description: "List every shared skill and when to use it.", inputSchema: {}, annotations }, reply(guestList));
   server.registerTool("skill_load", { title: "Load a skill", description: `Load a skill's instructions, or one of its files. Call this before you answer any task on this list, even if you could answer directly:\n${routes().map((r) => `- ${r.task}: ${r.names.join(", ")}`).join("\n")}`,
     inputSchema: { name: z.string().describe("Skill name"), file: z.string().optional().describe("Path inside the skill, e.g. references/guide.md") }, annotations }, reply(guestLoad));

@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createWebServer } from "../src/web/server.js";
+import { guideText } from "../src/guest.js";
+import { authorRules } from "../src/instructions.js";
+
+const server = createWebServer();
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+test.after(() => server.close());
+
+const rpc = async (path, method, params = {}, headers = {}) => {
+  const res = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  return { status: res.status, body: await res.json() };
+};
+const INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } };
+
+test("anyone connects at /mcp or / without signing in and gets the rules", async () => {
+  for (const path of ["/mcp", "/"]) for (const headers of [{}, { authorization: "Bearer old-token" }]) {
+    const { status, body } = await rpc(path, "initialize", INIT, headers);
+    assert.equal(status, 200);
+    for (const rule of authorRules()) assert.ok(body.result.instructions.includes(rule));
+  }
+});
+
+test("the connection only offers read-only tools", async () => {
+  const { body } = await rpc("/mcp", "tools/list");
+  assert.deepEqual(body.result.tools.map((t) => t.name).sort(), ["boost", "skill_list", "skill_load"]);
+  assert.ok(body.result.tools.every((t) => t.annotations.readOnlyHint));
+});
+
+test("a skill loads, and a path outside the skills is refused", async () => {
+  const ok = await rpc("/mcp", "tools/call", { name: "skill_load", arguments: { name: "coding" } });
+  assert.ok(!ok.body.result.isError && ok.body.result.content[0].text.length > 200);
+  const bad = await rpc("/mcp", "tools/call", { name: "skill_load", arguments: { name: "../../package.json" } });
+  assert.ok(bad.body.error || bad.body.result.isError || !bad.body.result.content[0].text.includes('"dependencies"'));
+});
+
+test("the page is open and holds skills, Rule and Connect MCP only", async () => {
+  const page = await fetch(base + "/", { headers: { accept: "text/html" } });
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  for (const tab of ["active", "rule", "connect"]) assert.ok(html.includes(`data-tab="${tab}"`));
+  assert.doesNotMatch(html, /2FA|Sign in|Sign out|Revoke|type="password"/);
+  const site = await (await fetch(base + "/api/site")).json();
+  assert.equal(site.url, `${base}/mcp`);
+  assert.ok(site.skills.length > 10 && site.rules.length > 5);
+});
+
+test("sign-in, account and write routes are gone", async () => {
+  for (const [method, p] of [["POST", "/login"], ["POST", "/oauth/token"], ["GET", "/oauth/authorize"], ["GET", "/.well-known/oauth-protected-resource"], ["GET", "/api/oauth"], ["PUT", "/api/skill-settings"], ["POST", "/mcp/token"]])
+    assert.equal((await fetch(base + p, { method })).status, 404, `${method} ${p}`);
+});
+
+test("nothing personal or tied to one computer is sent or stored in the code", () => {
+  const text = guideText() + fs.readdirSync("src", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(`src/${f}`, "utf8")).join("\n");
+  assert.doesNotMatch(text, /crewdeck|老周|段譽|掃地僧|一燈|石破天|黃蓉|\/Users\/|WEB_PASSWORD|memory_log/i);
+});
+
+test("one address is slowed down after too many requests", async () => {
+  process.env.RATE_LIMIT = "3";
+  const s = createWebServer();
+  delete process.env.RATE_LIMIT;
+  await new Promise((r) => s.listen(0, "127.0.0.1", r));
+  const codes = [];
+  for (let i = 0; i < 5; i++) codes.push((await fetch(`http://127.0.0.1:${s.address().port}/s`)).status);
+  s.close();
+  assert.equal(codes[0], 200);
+  assert.equal(codes.at(-1), 429);
+});
