@@ -9,13 +9,12 @@ import { boostText, publicSkills, routes } from "./boost.js";
 
 export { boostText, publicIds, publicSkills, routes } from "./boost.js";
 
-const PRIVATE_FILES = new Set(["learned.md"]);
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
 function filesOf(folder, dir = "") {
   return fs.readdirSync(path.join(folder, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = path.posix.join(dir, e.name);
-    if (e.name.startsWith(".") || PRIVATE_FILES.has(e.name.toLowerCase())) return [];
+    if (e.name.startsWith(".")) return [];
     return e.isDirectory() ? filesOf(folder, rel) : e.isFile() ? [rel] : [];
   });
 }

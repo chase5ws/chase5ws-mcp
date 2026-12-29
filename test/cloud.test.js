@@ -93,8 +93,14 @@ test("remote MCP needs MCP_TOKEN and answers over HTTP", async () => {
   assert.equal(noAuth.status, 401, "with a page login, /mcp asks for an OAuth sign-in");
   assert.match(noAuth.headers.get("www-authenticate") || "", /resource_metadata=".*\/\.well-known\/oauth-protected-resource\/mcp"/);
   const atRoot = await rpc(base + "/", init);
-  assert.equal(atRoot.status, 401);
-  const meta = /resource_metadata="([^"]+)"/.exec(atRoot.headers.get("www-authenticate") || "")?.[1];
+  assert.equal(atRoot.status, 200, "the bare address is open and read-only");
+  assert.match(await atRoot.text(), /Always-on: how to work/);
+  const open = await (await rpc(base + "/", { jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
+  assert.deepEqual(open.result.tools.map((t) => t.name).sort(), ["boost", "skill_list", "skill_load"]);
+  assert.ok(open.result.tools.every((t) => t.annotations.readOnlyHint));
+  const expired = await rpc(base + "/", init, { authorization: "Bearer nope" });
+  assert.equal(expired.status, 401, "a stale sign-in is asked to sign in again");
+  const meta = /resource_metadata="([^"]+)"/.exec(expired.headers.get("www-authenticate") || "")?.[1];
   assert.equal(meta, base + "/.well-known/oauth-protected-resource");
   assert.equal((await (await fetch(meta)).json()).resource, base);
   assert.equal((await (await fetch(base + "/.well-known/oauth-protected-resource/mcp")).json()).resource, base + "/mcp");

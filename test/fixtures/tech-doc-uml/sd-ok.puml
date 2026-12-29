@@ -1,0 +1,8 @@
+@startuml
+actor "顧客" as C
+participant "OrderService" as S
+C -> S : place(customerId, items)
+create "o : Order" as O
+S -> O : pay(amount)
+O --> S : done
+@enduml

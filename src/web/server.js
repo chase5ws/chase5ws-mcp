@@ -96,6 +96,7 @@ export function createWebServer({ user, pass } = webCredentials()) {
         const token = p.startsWith("/mcp/") ? decodeURIComponent(p.slice(5)) : "";
         const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || "")?.[1];
         const signedIn = oauthOn && !token && oauth.accessAllowed(bearer);
+        if (mcpAtRoot && process.env.PUBLIC_SKILLS !== "0" && !req.headers.authorization && !signedIn) return await handleMcp(req, res, { guest: true });
         if (!signedIn && !mcpAllowed(req, token, { webLogin: Boolean(user || pass) })) {
           if (oauthOn && !token) return send(res, 401, { error: "unauthorized" }, { ...CORS, "www-authenticate": `Bearer resource_metadata="${baseUrl(req)}/.well-known/oauth-protected-resource${mcpAtRoot ? "" : "/mcp"}"` });
           return send(res, 404, { error: "not found" });

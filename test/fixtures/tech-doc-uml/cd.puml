@@ -1,0 +1,8 @@
+@startuml
+class OrderService {
+  +place(customerId: long, items: List<Item>) Order
+}
+class Order {
+  +pay(amount: Money) void
+}
+@enduml

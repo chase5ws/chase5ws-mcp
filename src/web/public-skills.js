@@ -71,11 +71,10 @@ export function publicSkills(req, res, rest, { owner = false } = {}) {
   const target = path.resolve(folder, file.length ? file.join("/") : "SKILL.md");
   const rel = path.relative(folder, target).split(path.sep);
   if (!target.startsWith(folder + path.sep) || !PUBLIC_TEXT.has(path.extname(target).toLowerCase()) || rel.some((x) => x.startsWith("."))) return md("This file cannot be read", 404);
-  if (!owner && path.basename(target).toLowerCase() === "learned.md") return md("File not found", 404);
   const text = readText(target);
   if (text === null) return md("File not found", 404);
   if (file.length) return md(text);
-  const learned = owner && readText(path.join(folder, "LEARNED.md"));
+  const learned = readText(path.join(folder, "LEARNED.md"));
   const url = link(id);
   return md(`<!-- skill: ${id} · files with relative paths live at ${url}/<path> -->\n`
     + (owner ? setupBlock(skill.setup) : "") + text.replaceAll("<skill-dir>", url).replaceAll("${CLAUDE_SKILL_DIR}", url)

@@ -1,0 +1,4 @@
+@startuml
+[*] --> 待付款
+待付款 -> 已付款 : pay(amount)
+@enduml
