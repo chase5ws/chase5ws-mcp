@@ -12,8 +12,8 @@ export { boostText, publicIds, publicSkills, routes } from "./boost.js";
 const BASE = () => (process.env.PUBLIC_URL || "https://mcp.chase5ws.com").replace(/\/+$/, "");
 const SERVER_INFO = () => ({
   name: SERVER_NAME, version: VERSION,
-  title: "Chase's MCP",
-  description: "Shared AI skills and rules, read-only.",
+  title: "TrainedByChase",
+  description: "AI skills and rules tuned by Chase, read-only.",
   websiteUrl: BASE(),
   icons: [
     { src: `${BASE()}/favicon.png`, mimeType: "image/png", sizes: ["192x192"] },

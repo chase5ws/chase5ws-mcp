@@ -1,6 +1,6 @@
 {
-  "name": "Chase's mcp工具站",
-  "short_name": "mcp工具站",
+  "name": "TrainedByChase",
+  "short_name": "TrainedByChase",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -20,7 +20,7 @@ const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-s
 export const health = createHealth();
 
 export const siteData = (base) => ({
-  version: VERSION, url: `${base}/mcp`, rules: authorRules(),
+  version: VERSION, url: base, rules: authorRules(),
   skills: sharedSkills().map(({ id, name, use, when, what, description }) => ({ id, name, use, when, what: what || description || "" })),
 });
 
@@ -77,7 +77,7 @@ export function startWeb() {
   const port = Number(process.env.PORT) || 3000, host = process.env.HOST || "0.0.0.0";
   const web = createWebServer();
   installShutdown(web, { onDrain: () => health.drain() });
-  web.listen(port, host, () => console.log(`chase5ws-mcp ${VERSION} → http://${host === "0.0.0.0" ? "localhost" : host}:${port}/mcp`));
+  web.listen(port, host, () => console.log(`trained-by-chase ${VERSION} → http://${host === "0.0.0.0" ? "localhost" : host}:${port}/mcp`));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) startWeb();

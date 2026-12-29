@@ -44,7 +44,7 @@ test("the page is open and holds skills, Rule and Connect MCP only", async () =>
   for (const tab of ["active", "rule", "connect"]) assert.ok(html.includes(`data-tab="${tab}"`));
   assert.doesNotMatch(html, /2FA|Sign in|Sign out|Revoke|type="password"/);
   const site = await (await fetch(base + "/api/site")).json();
-  assert.equal(site.url, `${base}/mcp`);
+  assert.equal(site.url, base);
   assert.ok(site.skills.length > 10 && site.rules.length > 5);
 });
 

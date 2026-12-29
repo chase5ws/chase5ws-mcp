@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PACKAGE_NAME = "chase5ws-mcp";
+export const PACKAGE_NAME = "trained-by-chase";
 export const SERVER_NAME = "mcp-chase5ws";
 export const VERSION = "3.1.0";
 

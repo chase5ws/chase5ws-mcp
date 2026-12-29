@@ -1,8 +1,8 @@
-# Chase5ws MCP · ver 4
+# TrainedByChase · ver 4
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png"><img src="assets/brand/logo.png" width="128" alt="Chase5ws MCP logo"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png"><img src="assets/brand/logo.png" width="128" alt="TrainedByChase logo"></picture></p>
 
-分享自製 skill 的 MCP server，貼上網址就能給自己的 AI 用 · An MCP server that shares my own skills with any AI
+Chase 親手調教的 AI skill，貼上網址就能用 · AI skills tuned by Chase; add one URL and your AI can use them
 
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.9-339933?logo=nodedotjs&logoColor=white) ![Platform](https://img.shields.io/badge/platform-MCP%20server-555555) ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -19,13 +19,13 @@ People often switch between several AI tools, and each one has to be taught the 
 ## 2. 連接 / Connect
 
 ```text
-https://mcp.chase5ws.com/mcp
+https://mcp.chase5ws.com
 ```
 
 | 工具 / Tool | 設定 / Setup |
 |---|---|
 | Claude 網頁版、App / Claude web and app | Customize → Connectors → Add custom connector，貼上網址 / paste the URL |
-| Claude Code | `claude mcp add --transport http mcp-chase5ws https://mcp.chase5ws.com/mcp` |
+| Claude Code | `claude mcp add --transport http mcp-chase5ws https://mcp.chase5ws.com` |
 | 其他支援 MCP 的 AI / Other MCP clients | 新增 Streamable HTTP 伺服器，貼上網址 / Add a Streamable HTTP server with the URL |
 | 只能聊天的 AI / Chat-only AIs | 請它讀 `https://mcp.chase5ws.com/s` / Ask it to read the public index |
 
@@ -45,8 +45,8 @@ AI 會不會每次都主動載入 skill，由各 AI 自己決定。 / Whether an
 需求 / Requires: Node.js 20.9+
 
 ```bash
-git clone https://github.com/chase5ws/chase5ws-mcp.git
-cd chase5ws-mcp
+git clone https://github.com/chase5ws/trained-by-chase.git
+cd trained-by-chase
 npm ci
 npm start
 ```
@@ -65,7 +65,7 @@ npm start
 
 ```mermaid
 flowchart LR
-    AI["支援 MCP 的 AI<br/>MCP client"] -->|"HTTPS /mcp"| WEB["src/web/server.js"]
+    AI["支援 MCP 的 AI<br/>MCP client"] -->|"HTTPS /"| WEB["src/web/server.js"]
     CHAT["只能聊天的 AI<br/>Chat-only AI"] -->|"HTTPS /s"| WEB
     WEB --> SKILLS["skills/<br/>規則、skill、經驗<br/>Rules, skills, lessons"]
 ```
