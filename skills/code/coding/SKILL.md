@@ -56,7 +56,9 @@ Check `git config user.name` / `user.email` exist before the first commit; if no
 - Bug or failing test: reproduce it, find the root cause, then fix that cause; never patch the symptom. New behaviour: write the failing test first.
 - Fuzzy idea or multi-step work: write a short plan with the assumptions, agree on it, then do one step at a time and check each.
 - Smallest change that solves the task: no speculative code, no unrelated edits. Files named in the task are the limit (tests and docs aside); the same bug elsewhere gets reported, not edited.
-- Before saying done: run the command that proves it, read its output, and report what was not checked.
+- Before saying done: run the real flow the way its user would (start the app, call the API, click the page), read the output, and report what was not checked. Then break the change once and see the test fail; a test that still passes proves nothing.
+- A project you will verify again: keep one runnable check script and a short map of its features (feature → how to reach it → what proves it). Use the one it has before writing a new one.
+- A rule that code can check (format, forbidden words, file limits, no comments) belongs in a lint rule, test or hook, not in a prompt.
 - Reviewing a diff: correctness, tests, security (input, auth, secrets), then style. Answer review feedback with a check of the code, not with agreement.
 - Something measurably slow: measure first, change one thing, measure again.
 - Flaky browser test: find the race; do not add a sleep or a retry.

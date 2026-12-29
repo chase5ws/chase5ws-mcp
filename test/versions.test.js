@@ -18,7 +18,7 @@ const rpc = async (p, method, params = {}) => {
 const INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } };
 const folder = (n) => (n === currentVersion() ? "skills" : `versions/${n}`);
 const rulesIn = (n) => fs.readFileSync(`${folder(n)}/RULES.md`, "utf8").match(/^\d+\. .+$/gm).map((l) => l.replace(/^\d+\. /, ""));
-const FROZEN = { 1: "c971c3238af879a5", 2: "3ec03bcc1e8d29b3" };
+const FROZEN = { 1: "c971c3238af879a5", 2: "3ec03bcc1e8d29b3", 3: "a33ddbde77c596f7" };
 
 test("each version serves its own rules, on /vN, /N, /vN/ and /vN/mcp, even at the same time", async () => {
   const jobs = versions().flatMap((n) => [`/v${n}`, `/${n}`, `/V${n}/`, `/v${n}/mcp`].map(async (p) => {

@@ -29,7 +29,7 @@ https://mcp.chase5ws.com
 | `https://mcp.chase5ws.com/v1` | 第一版 / First version |
 | `https://mcp.chase5ws.com/v2` | 小工作直接做，不載入 skill / Small tasks load nothing |
 | `https://mcp.chase5ws.com/v3` | 長對話摘要、agent 迴圈、只改指定檔案 / Long-chat summaries, agent loops, staying in scope |
-| `https://mcp.chase5ws.com/v4` | 先複述目標、實證驗收、不寫註解、規則去重複 / Restate the goal, prove it empirically, no comments, no repeated rules |
+| `https://mcp.chase5ws.com/v4` | 目前版本：先用自己的話說出目標並等你確認、實證驗收、不寫註解 / Current: restate the goal and wait for a yes, prove it empirically, no comments |
 
 目前版本寫在 `skills/VERSION`，舊版與預覽版在 `versions/<數字>/`。 / The current version is in `skills/VERSION`; older and preview versions are in `versions/<number>/`.
 
