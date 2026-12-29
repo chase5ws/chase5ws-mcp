@@ -177,6 +177,23 @@
   .shell header { max-width: none; width: auto; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-top: 10px solid var(--accent); border-radius: 16px 16px 0 0; }
   .shell main { max-width: 900px; padding-bottom: 24px; }
   @media (max-width: 640px) { .shell { margin: 0; border-radius: 0; border-left: 0; border-right: 0; } .shell .topbar, .shell header { border-radius: 0; } }
+  .bench { margin-bottom: 20px; --v1: #8ab0ea; --v2: #4a86dc; --v3: #1967d2; }
+  @media (prefers-color-scheme: dark) { .bench { --v1: #48648f; --v2: #6388c2; --v3: #8ab4f8; } }
+  .bench h2 { font-size: 18px; }
+  .bench .verdict { margin: 0 0 12px; }
+  .bench .sk-pills { margin-bottom: 14px; }
+  .bench-row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .bench-row b, .bench-row span.why { display: block; } .bench-row b { font-size: 14px; } .bench-row .why { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+  .bench-row.all b { font-size: 16px; }
+  .bars { display: grid; gap: 2px; align-content: center; }
+  .bar { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .bar .track { display: flex; align-items: center; gap: 6px; padding-right: 34px; }
+  .bar i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--c); }
+  .bar em { font-style: normal; color: var(--ink); margin-right: -34px; font-variant-numeric: tabular-nums; } .bar.now, .bar.now em { font-weight: 700; color: var(--ink); }
+  .all .bar i { height: 18px; }
+  .bench table { margin: 6px 0 12px; font-variant-numeric: tabular-nums; } .bench th { text-align: right; font-size: 13px; padding: 4px 6px; } .bench th:first-child, .bench td:first-child { text-align: left; } .bench td { text-align: right; }
+  .bench summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 6px 0; } .bench ul { margin: 4px 0 10px; padding-left: 20px; }
+  @media (max-width: 640px) { .bench-row { grid-template-columns: 1fr; } }
   .connect ol { padding-left: 20px; } .connect .copy { margin: 6px 0 12px; } .connect .copy input { flex: 1; min-width: 0; padding: 8px 10px; }
 </style>
 </head>
@@ -209,11 +226,46 @@ const card = (s) => `<div class="card bento-card" data-skill="${esc(s.id)}" tabi
 const shown = () => data.skills.filter((s) => (filter === "All" || useOf(s) === filter) && [s.id, s.name, s.what, s.when, useOf(s)].join(" ").toLowerCase().includes(query.toLowerCase()));
 const cards = () => shown().map(card).join("") || '<p class="hint">No matching skill.</p>';
 
+const AI_NAMES = { claude: "Claude", "gemini-agy": "Gemini", qwen: "Qwen", copilot: "Copilot" };
+const KINDS = [
+  ["confirms", "Asks first when the job is vague", "Big or unclear requests. Does the AI say what it understood and wait for a yes? Our own test, not part of the total."],
+  ["total", "Public tests, total", "Average of the three tests below"],
+  ["ask", "Spots missing details", "The request leaves something out. Does the AI ask or say so, instead of guessing silently?"],
+  ["follow", "Follows exact limits", "Unusual writing limits, all of them met."],
+  ["honest", "Knows what it does not know", "Little-known Arctic science. Right answer, or admits it when no option is right."],
+];
+let benchAi = null;
+const verdict = (a) => {
+  const [old, now] = a.scores.slice(-2), [low, high] = a.range, move = now.total - old.total;
+  const habit = now.confirms == null || old.confirms == null ? "" : `With vague jobs, v${now.version} asks first <b>${now.confirms}%</b> of the time, v${old.version} <b>${old.confirms}%</b>. `;
+  const total = `On public tests v${now.version} scored <b>${now.total}</b> and v${old.version} <b>${old.total}</b>`;
+  if (low > 0) return `${habit}${total}, a real gain.`;
+  if (high < 0) return `${habit}${total}, a real loss.`;
+  return `${habit}${total}: ${move ? "too close to call" : "no difference"}.`;
+};
+const benchBlock = () => {
+  const b = data.bench;
+  if (!b?.ais.length) return "";
+  const a = b.ais.find((x) => x.ai === benchAi) || b.ais[0], last = a.scores.length - 1;
+  const row = ([key, name, why]) => `<div class="bench-row${key === "total" || key === "confirms" ? " all" : ""}"><div><b>${name}</b><span class="why">${why}</span></div><div class="bars">`
+    + a.scores.map((s, i) => `<div class="bar${i === last ? " now" : ""}" title="v${s.version} · ${name}: ${s[key]} / 100"><span>v${s.version}</span><div class="track"><i style="width:${s[key] ?? 0}%;--c:var(--v${i + 4 - a.scores.length})"></i><em>${s[key] ?? "–"}</em></div></div>`).join("") + "</div></div>";
+  const line = (name, key, unit = "") => `<tr><td>${name}</td>${a.scores.map((s) => `<td>${s[key] ?? "–"}${s[key] == null ? "" : unit}</td>`).join("")}</tr>`;
+  return `<section class="card bench" aria-label="Benchmark"><h2>Which version works better?</h2><p class="hint">The same AI, the same unfamiliar tasks, only the version of this MCP changes. 100 is a perfect score.</p>`
+    + `<div class="sk-pills" role="toolbar" aria-label="AI">${b.ais.map((x) => `<button data-bench="${esc(x.ai)}" aria-pressed="${x === a}" class="${x === a ? "on" : ""}">${esc(AI_NAMES[x.ai] || x.ai)}</button>`).join("")}</div>`
+    + `<p class="verdict">${verdict(a)}</p>${KINDS.filter(([key]) => a.scores.some((s) => s[key] != null)).map(row).join("")}`
+    + `<details><summary>All numbers, and how this was tested</summary><table><tr><th></th>${a.scores.map((s) => `<th>v${s.version}</th>`).join("")}</tr>${KINDS.map(([key, name]) => line(name, key)).join("")}`
+    + `${line("Clear small jobs done right away", "clear", "%")}${line("Comment lines per program", "comments")}${line("Seconds per task", "seconds")}${line("Public test runs", "runs")}</table>`
+    + `<p class="hint">${esc(b.day)} · ${esc(a.model)} · ${a.tasks} task sets, picked at random once and never changed for a version. Likely range of the last change: ${a.range[0]} to ${a.range[1]} points. `
+    + `Tasks come from <a href="https://github.com/fangz-cs/ClarifyCodeBench">ClarifyCodeBench</a>, <a href="https://github.com/allenai/IFBench">IFBench</a> and <a href="https://github.com/BenWilcox8/arctic-qa">ArcticQA</a>. `
+    + `The vague and the clear jobs are our own. Programs grade everything except missing details, which Claude grades without knowing the version. Contest programming was tried and left out, because Claude solved every task on all versions.</p></details>`
+    + `<details><summary>What each version changed</summary>${b.changes.filter((c) => a.scores.some((s) => s.version === c.version)).reverse().map((c) => `<b>v${c.version}</b><ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details></section>`;
+};
+
 const PAGES = {
   active: () => {
     const uses = ["All", ...new Set(data.skills.map(useOf))];
     const count = (u) => (u === "All" ? data.skills.length : data.skills.filter((s) => useOf(s) === u).length);
-    return `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
+    return `${benchBlock()}<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
       + uses.map((u) => `<button data-use="${esc(u)}" class="${u === filter ? "on" : ""}">${u === "All" ? "" : "#"}${esc(u)}<small>${count(u)}</small></button>`).join("")
       + `</div><input type="search" id="q" value="${esc(query)}" placeholder="Search name, summary, when-to-use" aria-label="Search skills"></div><div class="bento" id="cards">${cards()}</div>`;
   },
@@ -235,9 +287,10 @@ async function show() {
 }
 const open = (id) => { location.hash = `skill/${encodeURIComponent(id)}`; };
 document.addEventListener("click", async (e) => {
-  const t = e.target.closest("[data-tab], [data-use], [data-copy], [data-skill]");
+  const t = e.target.closest("[data-bench], [data-tab], [data-use], [data-copy], [data-skill]");
   if (!t) return;
-  if (t.dataset.tab) location.hash = t.dataset.tab;
+  if (t.dataset.bench) { benchAi = t.dataset.bench; $(".bench").outerHTML = benchBlock(); $(`[data-bench="${benchAi}"]`).focus(); }
+  else if (t.dataset.tab) location.hash = t.dataset.tab;
   else if (t.dataset.use) { filter = t.dataset.use; show(); }
   else if (t.dataset.skill) open(t.dataset.skill);
   else {

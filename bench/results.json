@@ -1,0 +1,61 @@
+{
+ "day": "2026-12-29",
+ "ais": [
+  {
+   "ai": "claude",
+   "model": "claude-sonnet-5-6",
+   "tasks": 60,
+   "scores": [
+    {
+     "version": 2,
+     "total": 50,
+     "ask": 25,
+     "follow": 70,
+     "honest": 56,
+     "seconds": 18,
+     "comments": 0.6,
+     "asked": 0,
+     "runs": 60,
+     "confirms": 31,
+     "confirmRuns": 16,
+     "clear": 100,
+     "clearRuns": 12
+    },
+    {
+     "version": 3,
+     "total": 50,
+     "ask": 28,
+     "follow": 65,
+     "honest": 56,
+     "seconds": 17,
+     "comments": 3.6,
+     "asked": 0,
+     "runs": 60,
+     "confirms": 19,
+     "confirmRuns": 16,
+     "clear": 100,
+     "clearRuns": 12
+    },
+    {
+     "version": 4,
+     "total": 48,
+     "ask": 24,
+     "follow": 65,
+     "honest": 55,
+     "seconds": 18,
+     "comments": 0,
+     "asked": 0,
+     "runs": 60,
+     "confirms": 88,
+     "confirmRuns": 16,
+     "clear": 100,
+     "clearRuns": 12
+    }
+   ],
+   "range": [
+    -8,
+    4
+   ]
+  }
+ ]
+}

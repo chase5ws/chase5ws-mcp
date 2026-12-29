@@ -90,3 +90,9 @@ flowchart LR
 <p align="center"><a href="https://chase5ws.com"><img src="https://chase5ws.com/assets/brand/author-card.png" width="640" alt="Chase Tseng, Product-minded Software Engineer. Website chase5ws.com, email support@chase5ws.com, LinkedIn linkedin.com/in/chase5ws, GitHub github.com/chase5ws"></a></p>
 
 <p align="center"><sub>授權 / License: MIT（<a href="LICENSE">LICENSE</a>） · 標題的 ver N = 人為 commit 數 / ver N in the title counts human commits</sub></p>
+
+## 版本評測 / Version benchmark
+
+首頁比較最新三個版本。重跑並更新首頁：`bench/all.sh <工作資料夾>`，跑完提交 `bench/results.json`；出新版時在 `bench/changes.json` 補一筆改了什麼。題目來自 ClarifyCodeBench、IFBench、ArcticQA，模糊與明確的工作是自己出的題（`bench/habits.json`）。
+
+The home page compares the newest three versions. Run `bench/all.sh <work folder>` and commit `bench/results.json`; for a new version add its changes to `bench/changes.json`.

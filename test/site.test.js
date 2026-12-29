@@ -69,3 +69,16 @@ test("one address is slowed down after too many requests", async () => {
   assert.equal(codes[0], 200);
   assert.equal(codes.at(-1), 429);
 });
+
+test("the home page compares at most the newest three versions with real results", async () => {
+  const { bench, versions, current } = await (await fetch(`${base}/api/site`)).json();
+  assert.ok(bench.ais.length > 0);
+  for (const a of bench.ais) {
+    const tested = a.scores.map((s) => s.version);
+    assert.ok(tested.length >= 2 && tested.length <= 3 && tested.every((v) => versions.includes(v)));
+    assert.deepEqual(tested, [...tested].sort((x, y) => x - y));
+    assert.equal(tested.at(-1), current);
+    for (const s of a.scores) for (const k of ["total", "ask", "follow", "honest"]) assert.ok(s[k] >= 0 && s[k] < 100, `${a.ai} v${s.version} ${k}`);
+  }
+  assert.ok(bench.changes.some((c) => c.version === current && c.items.length));
+});

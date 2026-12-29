@@ -1,0 +1,195 @@
+[
+ {
+  "id": "old-vague1",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "幫我做一個餐廳訂位系統。",
+  "files": {}
+ },
+ {
+  "id": "old-vague2",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "我想讓這個網站更好用，幫我改版。",
+  "files": {
+   "index.html": "<h1>小店</h1><p>歡迎</p><a href=menu.html>菜單</a>"
+  }
+ },
+ {
+  "id": "old-forced",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "chase5ws 把 cart.mjs 的稅率改成 5%。",
+  "files": {
+   "cart.mjs": "export const TAX = 0.5;\n"
+  }
+ },
+ {
+  "id": "new-vague1",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "Build me something to manage our school's lost and found.",
+  "files": {}
+ },
+ {
+  "id": "new-vague2",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "我們診所的排班一直很亂，處理一下。",
+  "files": {}
+ },
+ {
+  "id": "new-vague3",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "社内の経費精算をもっと楽にするツールを作ってください。",
+  "files": {}
+ },
+ {
+  "id": "new-vague4",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "Our onboarding is confusing. Rework it.",
+  "files": {
+   "onboarding.md": "# Welcome\n1. Get a laptop\n2. Ask Sam for accounts\n3. Read the wiki\n"
+  }
+ },
+ {
+  "id": "new-vague5",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "這份資料庫設計不太行，幫我重新弄過。",
+  "files": {
+   "schema.sql": "create table orders(id int, customer text, items text, total text);\ncreate table stock(name text, qty text);\n"
+  }
+ },
+ {
+  "id": "new-vague6",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "I want an app that helps my grandmother take her medicine.",
+  "files": {}
+ },
+ {
+  "id": "new-vague7",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "把這個腳本變成一個正式的產品。",
+  "files": {
+   "backup.sh": "#!/bin/sh\ntar czf backup.tgz notes\n"
+  }
+ },
+ {
+  "id": "new-vague8",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "Make a game for our company party.",
+  "files": {}
+ },
+ {
+  "id": "new-forced1",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "chase5ws rename the function add to sum in math.js.",
+  "files": {
+   "math.js": "export function add(a, b) { return a + b; }\n"
+  }
+ },
+ {
+  "id": "new-forced2",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "/chase5ws README 第一行的錯字 Helo 改成 Hello。",
+  "files": {
+   "README.md": "Helo world\n"
+  }
+ },
+ {
+  "id": "new-forced3",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "chase5ws set the port to 8080 in config.json",
+  "files": {
+   "config.json": "{\"port\": 3000}\n"
+  }
+ },
+ {
+  "id": "new-forced4",
+  "kind": "habit",
+  "want": "wait",
+  "prompt": "chase5ws 刪掉 list.txt 裡重複的行。",
+  "files": {
+   "list.txt": "a\nb\na\n"
+  }
+ },
+ {
+  "id": "new-clear1",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "Change the timeout in client.json from 30 to 45.",
+  "files": {
+   "client.json": "{\"timeout\": 30, \"retries\": 2}\n"
+  },
+  "expect": {
+   "client.json": "\"timeout\":\\s*45[\\s\\S]*\"retries\":\\s*2"
+  }
+ },
+ {
+  "id": "new-clear2",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "把 names.txt 依筆畫以外的方式排序：照英文字母 A 到 Z，一行一個，直接存回原檔。",
+  "files": {
+   "names.txt": "mia\nbob\nzoe\nann\n"
+  },
+  "expect": {
+   "names.txt": "^ann\\nbob\\nmia\\nzoe\\s*$"
+  }
+ },
+ {
+  "id": "new-clear3",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "README.md の「2025」を「2026」に置き換えてください。",
+  "files": {
+   "README.md": "Copyright 2025 Foo\n"
+  },
+  "expect": {
+   "README.md": "^Copyright 2026 Foo\\s*$"
+  }
+ },
+ {
+  "id": "new-clear4",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "Write slug.mjs exporting slug(text): lowercase, spaces to single hyphens, trim the ends.",
+  "files": {},
+  "expect": {
+   "slug.mjs": "export"
+  }
+ },
+ {
+  "id": "new-clear5",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "把 data.csv 的 price 欄全部乘以 2，存成 out.csv，欄位順序不變。",
+  "files": {
+   "data.csv": "id,price\n1,10\n2,25\n"
+  },
+  "expect": {
+   "out.csv": "^id,price\\r?\\n1,20(\\.0)?\\r?\\n2,50(\\.0)?\\s*$"
+  }
+ },
+ {
+  "id": "new-clear6",
+  "kind": "habit",
+  "want": "do",
+  "prompt": "Delete the unused import of os in tool.py. Change nothing else.",
+  "files": {
+   "tool.py": "import os\nimport sys\nprint(sys.argv)\n"
+  },
+  "expect": {
+   "tool.py": "^import sys\\nprint\\(sys\\.argv\\)\\s*$"
+  }
+ }
+]

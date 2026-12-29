@@ -10,6 +10,7 @@ import { handleMcp } from "../mcp-http.js";
 import { BRAND_DIR, ICONS, ICON_TYPES, brandManifest, iconData, pageData } from "./assets.js";
 import { clientIp } from "./clientip.js";
 import { CORS, baseUrl, send, sendCached } from "./http-util.js";
+import { ROOT } from "../root.js";
 import { ROBOTS, etagOf, rateLimiter } from "./limits.js";
 import { publicSkills } from "./public-skills.js";
 import { activeVersion, currentVersion, splitVersion, versions, withVersion } from "../versions.js";
@@ -20,7 +21,11 @@ export { installLine } from "./public-skills.js";
 const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
 export const health = createHealth();
 
+const BENCH = path.join(ROOT, "bench");
+const readBench = (name) => JSON.parse(fs.readFileSync(path.join(BENCH, name), "utf8"));
+
 export const siteData = (base) => ({
+  bench: { ...readBench("results.json"), changes: readBench("changes.json") },
   version: VERSION, content: activeVersion(), current: currentVersion(), versions: versions(), url: base, rules: authorRules(),
   skills: sharedSkills().map(({ id, name, use, when, what, description }) => ({ id, name, use, when, what: what || description || "" })),
 });
