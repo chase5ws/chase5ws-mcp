@@ -59,7 +59,7 @@ export function createGuestServer() {
   const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   server.registerTool("boost", { title: "Start here", description: "If your instructions do not already contain \"Always-on: how to work\", call this first, before you answer any request, even one you can answer directly. Returns the working method that holds for the whole conversation and the table of which skill to load. Call it once only.", inputSchema: {}, annotations }, reply(guideText));
   server.registerTool("skill_list", { title: "List skills", description: "List every shared skill and when to use it.", inputSchema: {}, annotations }, reply(guestList));
-  server.registerTool("skill_load", { title: "Load a skill", description: `Load a skill's instructions, or one of its files. Call this before you answer any task on this list, even if you could answer directly:\n${routes().map((r) => `- ${r.task}: ${r.names.join(", ")}`).join("\n")}`,
+  server.registerTool("skill_load", { title: "Load a skill", description: `Load a skill's instructions, or one of its files. Call it on your own, without being asked, before any task on this list that is more than small; answer small ones directly:\n${routes().map((r) => `- ${r.task}: ${r.names.join(", ")}`).join("\n")}`,
     inputSchema: { name: z.string().describe("Skill name"), file: z.string().optional().describe("Path inside the skill, e.g. references/guide.md") }, annotations }, reply(guestLoad));
   return server;
 }

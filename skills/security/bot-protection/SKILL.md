@@ -26,6 +26,8 @@ Not needed: static pages, and endpoints already behind sign-in that are cheap. W
 
 ## 2. No single layer is enough
 
+**Changing an entry that is already live:** a correct request from today's client must still succeed, unchanged, on the first try. Start with rate limits, one answer for every failure, a body size cap and safe parsing. Ask for a challenge only after failures, and only when the client in front can answer it; if you cannot change that client, keep to limits and growing delays (429 with `Retry-After`). Test the normal sign-in first, then the attack.
+
 **A check that runs only in the browser protects nothing.** Bots call the endpoint directly, so every rule below is enforced on the server, before the costly work (password hash, e-mail, database write, AI call).
 
 ### Challenge: verify the token on the server
