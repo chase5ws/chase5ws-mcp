@@ -197,7 +197,8 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const get = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.headers.get("content-type").includes("json") ? r.json() : r.text(); });
+const ROOT = (/^\/v?\d+(?=\/|$)/i.exec(location.pathname) || [""])[0];
+const get = (p) => fetch(ROOT + p).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.headers.get("content-type").includes("json") ? r.json() : r.text(); });
 const USE_EN = { "AI 協作": "AI collaboration", "寫程式": "Coding", "做素材": "Assets & media", "設計網站": "Web design", "資安": "Security", "檔案": "Files", "決定": "Decisions" };
 const useOf = (s) => USE_EN[s.use] || s.use || "Other";
 const copyBox = (text) => `<div class="copy"><input readonly value="${esc(text)}" aria-label="${esc(text)}"><button class="small" data-copy="${esc(text)}">Copy</button></div>`;
@@ -219,7 +220,8 @@ const PAGES = {
   rule: () => `<p class="hint">Every connected AI loads these rules at the start of each conversation.</p><div class="card"><h2>Rule</h2><ol style="margin:0;padding-left:20px">${data.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>`,
   connect: () => `<div class="card connect"><h2>Connect MCP</h2><p class="hint">Add this URL to any MCP-capable AI and it gets the skills, each skill's when-to-use line and the rules. No account, no password, read-only.</p>${copyBox(data.url)}`
     + `<h2>Claude Code</h2>${copyBox(`claude mcp add --transport http mcp-chase5ws ${data.url}`)}`
-    + `<h2>Claude web / app</h2><ol><li>Claude → Customize → Connectors → Add custom connector</li><li>Enter only this URL (no password), then save:</li></ol>${copyBox(data.url)}</div>`,
+    + `<h2>Claude web / app</h2><ol><li>Claude → Customize → Connectors → Add custom connector</li><li>Enter only this URL (no password), then save:</li></ol>${copyBox(data.url)}</div>`
+    + `<div class="card connect"><h2>Versions</h2><p class="hint">The plain address always gives the current version (v${data.current}). Add /v and a number to stay on one version.</p>${data.versions.map((n) => `<p>v${n}${n === data.current ? " · current" : n > data.current ? " · preview" : ""}</p>${copyBox(`${location.origin}/v${n}`)}`).join("")}</div>`,
 };
 
 const tab = () => (location.hash.slice(1) in PAGES ? location.hash.slice(1) : "active");
@@ -246,7 +248,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.skill) { e.preventDefault(); open(e.target.dataset.skill); } });
 document.addEventListener("input", (e) => { if (e.target.id === "q") { query = e.target.value; $("#cards").innerHTML = cards(); } });
 addEventListener("hashchange", show);
-get("/api/site").then((d) => { data = d; $("#meta").textContent = `ver ${d.version}`; return show(); }).catch((e) => { $("#main").innerHTML = `<p class="warn">Could not load the skills (${esc(e.message)}). Reload to try again.</p>`; });
+get("/api/site").then((d) => { data = d; $("#meta").textContent = `v${d.content}`; return show(); }).catch((e) => { $("#main").innerHTML = `<p class="warn">Could not load the skills (${esc(e.message)}). Reload to try again.</p>`; });
 </script>
 </body>
 </html>

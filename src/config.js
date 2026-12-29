@@ -1,15 +1,16 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { ROOT } from "./root.js";
+import { skillsRoot } from "./versions.js";
 
 export const PACKAGE_NAME = "trained-by-chase";
 export const SERVER_NAME = "mcp-chase5ws";
 export const VERSION = "3.1.0";
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export { ROOT };
 
 export const PATHS = {
   output: process.env.EASY_MCP_OUTPUT_DIR || path.join(ROOT, "output"),
-  skills: path.join(ROOT, "skills"),
+  get skills() { return skillsRoot(); },
 };
 
 export const LIMITS = {

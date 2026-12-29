@@ -1,0 +1,358 @@
+<!--
+  01-skeleton — 骨架屏（閃光掃過）
+  用途：載入清單、卡片或文章內容且等待時間未知時，先以版面輪廓穩定視覺、減少版面跳動（CLS）。
+  換色（CSS 變數）：修改 :root 的 --bg（紙張底）、--card（卡片底）、--ink（主字）、--muted（次字）、--border（邊線）、--accent（強調色）、--bone（骨架底色）、--shimmer（掃光色）。
+  接真實進度（JS 函式）：
+    LoadingScreen.setProgress(0..100)  // 選用，更新螢幕閱讀器進度並停止展示迴圈
+    LoadingScreen.complete()           // 載入完成，揭露真實內容並設 aria-busy="false"
+    LoadingScreen.reset()              // 回到骨架載入狀態
+-->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 Skeleton Shimmer — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --bone: #ebe5d9;
+      --shimmer: rgba(255, 253, 249, 0.85);
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .skeleton-view {
+      display: grid;
+      gap: 14px;
+    }
+
+    .sk-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sk-meta {
+      flex: 1;
+      display: grid;
+      gap: 8px;
+    }
+
+    .sk-box {
+      position: relative;
+      overflow: hidden;
+      background: var(--bone);
+      border-radius: 8px;
+    }
+
+    .sk-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent 0%, var(--shimmer) 50%, transparent 100%);
+      animation: shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .sk-avatar { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0; }
+    .sk-title { height: 14px; width: 62%; }
+    .sk-sub { height: 11px; width: 38%; }
+    .sk-media { height: 112px; border-radius: 12px; }
+    .sk-line { height: 11px; width: 100%; }
+    .sk-line.short { width: 72%; }
+
+    .sk-tags {
+      display: flex;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .sk-pill { height: 24px; width: 64px; border-radius: 999px; }
+    .sk-pill.wide { width: 88px; }
+
+    .reduced-bar {
+      display: none;
+      margin-top: 16px;
+      height: 6px;
+      background: var(--bone);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .reduced-fill {
+      height: 100%;
+      width: 45%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .loaded-view {
+      display: none;
+      gap: 12px;
+    }
+
+    .loaded-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .loaded-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .loaded-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .loaded-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+    .loaded-banner {
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 18px 16px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .loaded-body {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .card[data-state="done"] .skeleton-view { display: none; }
+    .card[data-state="done"] .loaded-view { display: grid; }
+    .card[data-state="done"] .reduced-bar { display: none; }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sk-box::after { animation: none; display: none; }
+      .card[data-state="loading"] .reduced-bar { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main
+    class="card"
+    id="loaderCard"
+    data-state="loading"
+    aria-busy="true"
+    aria-live="polite"
+  >
+    <div class="status-row">
+      <span class="badge"><span class="badge-dot" aria-hidden="true"></span><span id="statusText">載入內容中…</span></span>
+      <span id="pctLabel" aria-hidden="true">預估骨架</span>
+    </div>
+
+    <div
+      class="skeleton-view"
+      id="skeletonView"
+      role="progressbar"
+      aria-label="內容載入進度"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuetext="正在載入頁面內容"
+    >
+      <div class="sk-header" aria-hidden="true">
+        <div class="sk-box sk-avatar"></div>
+        <div class="sk-meta">
+          <div class="sk-box sk-title"></div>
+          <div class="sk-box sk-sub"></div>
+        </div>
+      </div>
+      <div class="sk-box sk-media" aria-hidden="true"></div>
+      <div class="sk-box sk-line" aria-hidden="true"></div>
+      <div class="sk-box sk-line short" aria-hidden="true"></div>
+      <div class="sk-tags" aria-hidden="true">
+        <div class="sk-box sk-pill"></div>
+        <div class="sk-box sk-pill wide"></div>
+      </div>
+    </div>
+
+    <div class="reduced-bar" aria-hidden="true">
+      <div class="reduced-fill" id="reducedFill"></div>
+    </div>
+
+    <section class="loaded-view" id="loadedView" aria-label="已載入內容">
+      <div class="loaded-head">
+        <div class="loaded-avatar" aria-hidden="true">UI</div>
+        <div>
+          <p class="loaded-title">設計摘要已就緒</p>
+          <p class="loaded-sub">剛剛更新・3 分鐘閱讀</p>
+        </div>
+      </div>
+      <div class="loaded-banner">卡片結構與真實內容高度對齊，零跳動切換。</div>
+      <p class="loaded-body">骨架屏模擬最終版面配置，適合文章、商品卡與資訊流載入。</p>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="btn" id="toggleBtn">模擬載入完成</button>
+    </div>
+    <span class="sr-only" id="srStatus" role="status">正在載入內容</span>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("loaderCard");
+      const bar = document.getElementById("skeletonView");
+      const statusText = document.getElementById("statusText");
+      const pctLabel = document.getElementById("pctLabel");
+      const reducedFill = document.getElementById("reducedFill");
+      const srStatus = document.getElementById("srStatus");
+      const toggleBtn = document.getElementById("toggleBtn");
+      let done = false;
+
+      function setProgress(value) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        bar.setAttribute("aria-valuenow", String(pct));
+        bar.setAttribute("aria-valuetext", `載入中 ${pct}%`);
+        statusText.textContent = "載入內容中…";
+        pctLabel.textContent = `${pct}%`;
+        reducedFill.style.width = `${pct}%`;
+        srStatus.textContent = `載入進度 ${pct}%`;
+        toggleBtn.textContent = "模擬載入完成";
+        if (pct >= 100) complete();
+      }
+
+      function complete(message = "內容已載入") {
+        done = true;
+        card.dataset.state = "done";
+        card.setAttribute("aria-busy", "false");
+        bar.setAttribute("aria-valuenow", "100");
+        bar.setAttribute("aria-valuetext", message);
+        statusText.textContent = message;
+        pctLabel.textContent = "100%";
+        reducedFill.style.width = "100%";
+        srStatus.textContent = message;
+        toggleBtn.textContent = "重新顯示骨架";
+      }
+
+      function reset() {
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        bar.removeAttribute("aria-valuenow");
+        bar.setAttribute("aria-valuetext", "正在載入頁面內容");
+        statusText.textContent = "載入內容中…";
+        pctLabel.textContent = "預估骨架";
+        reducedFill.style.width = "45%";
+        srStatus.textContent = "正在載入內容";
+        toggleBtn.textContent = "模擬載入完成";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (done) reset();
+        else complete();
+      });
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

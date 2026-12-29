@@ -6,13 +6,14 @@ import { SERVER_NAME, VERSION } from "./config.js";
 import { readText } from "./lib/fs.js";
 import { authorRules, rulesMeta } from "./instructions.js";
 import { boostText, publicSkills, routes } from "./boost.js";
+import { activeVersion } from "./versions.js";
 
 export { boostText, publicIds, publicSkills, routes } from "./boost.js";
 
 const BASE = () => (process.env.PUBLIC_URL || "https://mcp.chase5ws.com").replace(/\/+$/, "");
 const SERVER_INFO = () => ({
   name: SERVER_NAME, version: VERSION,
-  title: "TrainedByChase",
+  title: `TrainedByChase v${activeVersion()}`,
   description: "AI skills and rules tuned by Chase, read-only.",
   websiteUrl: BASE(),
   icons: [

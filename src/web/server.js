@@ -12,6 +12,7 @@ import { clientIp } from "./clientip.js";
 import { CORS, baseUrl, send, sendCached } from "./http-util.js";
 import { ROBOTS, etagOf, rateLimiter } from "./limits.js";
 import { publicSkills } from "./public-skills.js";
+import { activeVersion, currentVersion, splitVersion, versions, withVersion } from "../versions.js";
 
 export { assetVersion, ASSET_FILES, ASSET_V_MARK } from "./assets.js";
 export { installLine } from "./public-skills.js";
@@ -20,7 +21,7 @@ const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-s
 export const health = createHealth();
 
 export const siteData = (base) => ({
-  version: VERSION, url: base, rules: authorRules(),
+  version: VERSION, content: activeVersion(), current: currentVersion(), versions: versions(), url: base, rules: authorRules(),
   skills: sharedSkills().map(({ id, name, use, when, what, description }) => ({ id, name, use, when, what: what || description || "" })),
 });
 
@@ -28,8 +29,12 @@ const isMcp = (req, p) => p === "/mcp" || (p === "/" && (["POST", "DELETE"].incl
 
 export function createWebServer() {
   const limited = rateLimiter({ limit: Number(process.env.RATE_LIMIT) || 600 });
-  const server = http.createServer(async (req, res) => {
-    const p = new URL(req.url, "http://x").pathname;
+  const server = http.createServer((req, res) => {
+    const { version, path: p } = splitVersion(new URL(req.url, "http://x").pathname);
+    if (version !== null && !versions().includes(version)) return send(res, 404, { error: `version ${version} not found`, versions: versions().map((n) => `/v${n}`) });
+    return withVersion(version, () => answer(req, res, p));
+  });
+  async function answer(req, res, p) {
     try {
       if (p === "/health") { const h = health.check(); return send(res, h.status, { ...h.body, version: VERSION }); }
       if (req.method === "GET" && p === "/robots.txt") return send(res, 200, ROBOTS, { "cache-control": "public, max-age=86400" });
@@ -67,7 +72,7 @@ export function createWebServer() {
     } catch (e) {
       if (!res.headersSent) send(res, e.status || 400, { error: e.message });
     }
-  });
+  }
   server.keepAliveTimeout = 95_000;
   server.headersTimeout = 100_000;
   return server;

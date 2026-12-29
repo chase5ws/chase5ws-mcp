@@ -1,0 +1,336 @@
+<!--
+  07-rocket-launch — 火箭倒數升空
+  用途：部署、發佈、建立工作區或開通服務這類有里程碑感的 3–10 秒等待。
+  換色（CSS 變數）：修改 :root 的 --bg（紙張底）、--card（卡片底）、--ink（主字）、--muted（次字）、--border（邊線）、--accent（火箭機身與主色）、--flame（尾焰色）。
+  接真實進度（JS 函式）：
+    LoadingScreen.setProgress(0..100, label?)  // 0–89 對應倒數 3→1，達 100 點火升空
+    LoadingScreen.complete(label?)             // 觸發升空完成狀態並設 aria-busy="false"
+    LoadingScreen.reset()                      // 重回發射台重新倒數
+-->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 Rocket Launch — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --flame: #f59e0b;
+      --sky: #f1ece2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 22px 20px;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .pad {
+      position: relative;
+      width: 100%;
+      height: 168px;
+      border-radius: 14px;
+      background: var(--sky);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .countdown-badge {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rocket-wrap {
+      position: relative;
+      transform: translateY(18px);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .card[data-phase="ignite"] .rocket-wrap {
+      animation: rumble 0.14s linear infinite;
+    }
+
+    .card[data-phase="launch"] .rocket-wrap {
+      animation: none;
+      transform: translateY(-190px);
+      opacity: 0;
+    }
+
+    .flame {
+      opacity: 0;
+      transform-origin: center top;
+      transition: opacity 0.2s ease;
+    }
+
+    .card[data-phase="ignite"] .flame,
+    .card[data-phase="launch"] .flame {
+      opacity: 1;
+      animation: flicker 0.16s ease-in-out infinite alternate;
+    }
+
+    .ground-line {
+      position: absolute;
+      bottom: 18px;
+      left: 24px;
+      right: 24px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .smoke {
+      position: absolute;
+      bottom: 14px;
+      width: 72px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(90, 100, 114, 0.2);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.3s ease, transform 0.4s ease;
+    }
+
+    .card[data-phase="ignite"] .smoke,
+    .card[data-phase="launch"] .smoke {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+
+    .title { margin: 0; font-size: 16px; font-weight: 700; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sky);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @keyframes rumble {
+      0% { transform: translate(-1.5px, 18px); }
+      50% { transform: translate(1.5px, 17px); }
+      100% { transform: translate(-1.5px, 18px); }
+    }
+
+    @keyframes flicker {
+      from { transform: scaleY(0.86); }
+      to { transform: scaleY(1.16); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rocket-wrap, .flame, .smoke, .bar-fill {
+        animation: none !important;
+        transition: none !important;
+      }
+      .card[data-phase="launch"] .rocket-wrap {
+        transform: translateY(10px);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-phase="ready" aria-busy="true" aria-live="polite">
+    <div class="pad" aria-hidden="true">
+      <span class="countdown-badge" id="badge">T-3</span>
+      <div class="rocket-wrap">
+        <svg width="72" height="96" viewBox="0 0 72 96" fill="none">
+          <path d="M36 8C47 18 52 34 52 54H20C20 34 25 18 36 8Z" fill="var(--accent)"/>
+          <path d="M20 46L10 60H22V46H20Z" fill="var(--ink)" opacity="0.82"/>
+          <path d="M52 46L62 60H50V46H52Z" fill="var(--ink)" opacity="0.82"/>
+          <circle cx="36" cy="34" r="7" fill="#fffdf9"/>
+          <rect x="27" y="54" width="18" height="6" rx="2" fill="var(--ink)" opacity="0.82"/>
+          <path class="flame" d="M29 61H43L36 88L29 61Z" fill="var(--flame)"/>
+        </svg>
+      </div>
+      <div class="smoke"></div>
+      <div class="ground-line"></div>
+    </div>
+
+    <h1 class="title" id="titleText">準備部署服務</h1>
+    <p class="sub" id="subText">檢查建置產物與環境設定…</p>
+
+    <div
+      class="bar"
+      id="progressBar"
+      role="progressbar"
+      aria-label="部署進度"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+
+    <button type="button" class="btn" id="replayBtn">重新倒數</button>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const badge = document.getElementById("badge");
+      const titleText = document.getElementById("titleText");
+      const subText = document.getElementById("subText");
+      const progressBar = document.getElementById("progressBar");
+      const barFill = document.getElementById("barFill");
+      const replayBtn = document.getElementById("replayBtn");
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let timer = null;
+      let externalMode = false;
+
+      function clearTimer() {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      }
+
+      function render(pct, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        barFill.style.width = `${clamped}%`;
+        progressBar.setAttribute("aria-valuenow", String(clamped));
+
+        if (clamped >= 100) {
+          card.dataset.phase = "launch";
+          card.setAttribute("aria-busy", "false");
+          badge.textContent = "升空";
+          titleText.textContent = label || "部署已上線";
+          subText.textContent = "服務健康檢查通過";
+        } else if (clamped >= 66) {
+          card.dataset.phase = "ignite";
+          card.setAttribute("aria-busy", "true");
+          badge.textContent = "T-1";
+          titleText.textContent = label || "點火啟動中";
+          subText.textContent = `載入進度 ${clamped}%`;
+        } else if (clamped >= 33) {
+          card.dataset.phase = "ready";
+          card.setAttribute("aria-busy", "true");
+          badge.textContent = "T-2";
+          titleText.textContent = label || "建立執行環境";
+          subText.textContent = `載入進度 ${clamped}%`;
+        } else {
+          card.dataset.phase = "ready";
+          card.setAttribute("aria-busy", "true");
+          badge.textContent = "T-3";
+          titleText.textContent = label || "準備部署服務";
+          subText.textContent = `載入進度 ${clamped}%`;
+        }
+      }
+
+      function runDemo() {
+        clearTimer();
+        if (reduced) {
+          render(66, "點火啟動中（靜態進度）");
+          return;
+        }
+        const steps = [
+          [15, 700],
+          [45, 750],
+          [78, 850],
+          [100, 1500]
+        ];
+        let idx = 0;
+        function next() {
+          if (externalMode) return;
+          const [pct, wait] = steps[idx];
+          render(pct);
+          idx = (idx + 1) % steps.length;
+          timer = setTimeout(next, wait);
+        }
+        next();
+      }
+
+      function setProgress(value, label) {
+        externalMode = true;
+        clearTimer();
+        render(value, label);
+      }
+
+      function complete(label = "部署已上線") {
+        externalMode = true;
+        clearTimer();
+        render(100, label);
+      }
+
+      function reset() {
+        externalMode = false;
+        runDemo();
+      }
+
+      replayBtn.addEventListener("click", reset);
+      runDemo();
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

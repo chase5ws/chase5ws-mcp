@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { versionPrefix } from "../versions.js";
 import { fresh } from "./limits.js";
 
 export const MAX_BODY = 64 * 1024;
@@ -40,9 +41,9 @@ export function readBody(req, max = MAX_BODY) {
 }
 
 export function baseUrl(req) {
-  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, "");
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, "") + versionPrefix();
   const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
-  return `${proto}://${req.headers["x-forwarded-host"] || req.headers.host}`;
+  return `${proto}://${req.headers["x-forwarded-host"] || req.headers.host}${versionPrefix()}`;
 }
 
 export function readRaw(req, max = MAX_BODY) {

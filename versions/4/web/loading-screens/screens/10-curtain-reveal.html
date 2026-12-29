@@ -1,0 +1,302 @@
+<!--
+  10-curtain-reveal — 布幕拉開露出內容
+  用途：首頁進場、活動揭曉或整頁預載完成時（2–6 秒），以雙開布幕平順過渡到主內容。
+  換色（CSS 變數）：修改 :root 的 --bg（紙張底）、--card（卡片底）、--ink（主字）、--muted（次字）、--border（邊線）、--accent（布幕與強調色）、--curtain-shade（布幕褶皺暗色）。
+  接真實進度（JS 函式）：
+    LoadingScreen.setProgress(0..100, label?)  // 更新布幕上的載入條，達 100% 自動拉開布幕
+    LoadingScreen.complete(label?)             // 立即拉開布幕露出主內容並設 aria-busy="false"
+    LoadingScreen.reset()                      // 合上布幕重新展示
+-->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 Curtain Reveal — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --curtain-shade: #1d4ed8;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage {
+      position: relative;
+      height: 190px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .content {
+      height: 100%;
+      padding: 22px 20px;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .content-tag {
+      justify-self: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #dbeafe;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .content h1 { margin: 0; font-size: 20px; }
+    .content p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent) 0px,
+        var(--accent) 18px,
+        var(--curtain-shade) 18px,
+        var(--curtain-shade) 24px
+      );
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .curtain-left { left: 0; transform: translateX(0); }
+    .curtain-right { right: 0; transform: translateX(0); }
+
+    .curtain-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 10px;
+      padding: 20px;
+      color: #ffffff;
+      text-align: center;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-pct {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-bar {
+      width: 160px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+
+    .hud-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .card[data-open="true"] .curtain-left { transform: translateX(-100%); }
+    .card[data-open="true"] .curtain-right { transform: translateX(100%); }
+    .card[data-open="true"] .curtain-hud { opacity: 0; pointer-events: none; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .curtain, .curtain-hud, .hud-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-open="false" aria-busy="true" aria-live="polite">
+    <div class="stage">
+      <section class="content" aria-label="揭露後的主內容">
+        <span class="content-tag">READY</span>
+        <h1>歡迎回來</h1>
+        <p>頁面資源已預載完成，現在可以直接開始操作。</p>
+      </section>
+
+      <div class="curtain curtain-left" aria-hidden="true"></div>
+      <div class="curtain curtain-right" aria-hidden="true"></div>
+
+      <div
+        class="curtain-hud"
+        id="progressBar"
+        role="progressbar"
+        aria-label="布幕預載進度"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span class="hud-pct" id="pctText">0%</span>
+        <div class="hud-bar" aria-hidden="true"><div class="hud-fill" id="hudFill"></div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="status" id="statusText">預載畫面資源中…</span>
+      <button type="button" class="btn" id="toggleBtn">拉開布幕</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const progressBar = document.getElementById("progressBar");
+      const pctText = document.getElementById("pctText");
+      const hudFill = document.getElementById("hudFill");
+      const statusText = document.getElementById("statusText");
+      const toggleBtn = document.getElementById("toggleBtn");
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let timer = null;
+      let externalMode = false;
+      let isOpen = false;
+
+      function clearTimer() {
+        if (timer) {
+          clearInterval(timer);
+          clearTimeout(timer);
+          timer = null;
+        }
+      }
+
+      function render(pct, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        pctText.textContent = `${clamped}%`;
+        hudFill.style.width = `${clamped}%`;
+        progressBar.setAttribute("aria-valuenow", String(clamped));
+
+        if (clamped >= 100) {
+          isOpen = true;
+          card.dataset.open = "true";
+          card.setAttribute("aria-busy", "false");
+          statusText.textContent = label || "內容已揭曉";
+          toggleBtn.textContent = "合上重播";
+        } else {
+          isOpen = false;
+          card.dataset.open = "false";
+          card.setAttribute("aria-busy", "true");
+          statusText.textContent = label || `預載畫面資源中（${clamped}%）`;
+          toggleBtn.textContent = "拉開布幕";
+        }
+      }
+
+      function startDemo() {
+        clearTimer();
+        if (reduced) {
+          render(70, "預載中（靜態進度，點按鈕揭曉）");
+          return;
+        }
+        let value = 0;
+        render(0);
+        timer = setInterval(() => {
+          value = Math.min(100, value + 4);
+          render(value);
+          if (value >= 100) {
+            clearTimer();
+            timer = setTimeout(() => {
+              if (!externalMode) startDemo();
+            }, 2200);
+          }
+        }, 70);
+      }
+
+      function setProgress(value, label) {
+        externalMode = true;
+        clearTimer();
+        render(value, label);
+      }
+
+      function complete(label = "內容已揭曉") {
+        externalMode = true;
+        clearTimer();
+        render(100, label);
+      }
+
+      function reset() {
+        externalMode = false;
+        startDemo();
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (isOpen) reset();
+        else complete();
+      });
+
+      startDemo();
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

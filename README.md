@@ -22,6 +22,17 @@ People often switch between several AI tools, and each one has to be taught the 
 https://mcp.chase5ws.com
 ```
 
+網址後面加 `/v` 和數字可固定用某一版；不加就是目前的正式版。 / Add `/v` and a number to stay on one version; without it you get the current one.
+
+| 網址 / URL | 內容 / Content |
+|---|---|
+| `https://mcp.chase5ws.com/v1` | 第一版 / First version |
+| `https://mcp.chase5ws.com/v2` | 小工作直接做，不載入 skill / Small tasks load nothing |
+| `https://mcp.chase5ws.com/v3` | 長對話摘要、agent 迴圈、只改指定檔案 / Long-chat summaries, agent loops, staying in scope |
+| `https://mcp.chase5ws.com/v4` | 先複述目標、實證驗收、不寫註解、規則去重複 / Restate the goal, prove it empirically, no comments, no repeated rules |
+
+目前版本寫在 `skills/VERSION`，舊版與預覽版在 `versions/<數字>/`。 / The current version is in `skills/VERSION`; older and preview versions are in `versions/<number>/`.
+
 | 工具 / Tool | 設定 / Setup |
 |---|---|
 | Claude 網頁版、App / Claude web and app | Customize → Connectors → Add custom connector，貼上網址 / paste the URL |
