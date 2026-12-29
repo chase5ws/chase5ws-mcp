@@ -1,0 +1,6 @@
+[
+  { "file": "logo-signature.png", "title": "Signature logo (black)", "size": "2000x1161, transparent", "use": "Author logo: handwritten \"Chase Tseng\" + 曾博昀 + tagline. For light backgrounds: slides, documents, web footers, watermarks." },
+  { "file": "logo-signature-white.png", "title": "Signature logo (white)", "size": "2000x1161, transparent", "use": "Same logo in white for dark backgrounds (it looks blank on white)." },
+  { "file": "logo-monogram-ct.png", "title": "CT monogram", "size": "500x500, transparent", "use": "Square mark \"CT\" with the signature. For icons, covers, corners of images, favicons." },
+  { "file": "avatar-pixel-rider.png", "title": "Pixel rider avatar", "size": "320x320, round", "use": "Round profile picture (pixel art motorcycle rider). For profiles, bots, comment/author avatars." }
+]

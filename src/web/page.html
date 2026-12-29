@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chase's MCP</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=__ASSET_V__">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=__ASSET_V__">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=__ASSET_V__">
+<link rel="icon" href="/favicon.ico?v=__ASSET_V__" sizes="48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=__ASSET_V__">
+<link rel="manifest" href="/site.webmanifest?v=__ASSET_V__">
+<meta name="theme-color" content="#1a73e8">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef3fc; --panel: #ffffff; --ink: #202124; --muted: #5f6368; --line: #dadce0;
+    --accent: #1967d2; --accent-ink: #ffffff; --ok: #188038; --bad: #d93025; --run: #a85a00; --code: #f1f3f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161f; --panel: #1b2130; --ink: #e8eaed; --muted: #aeb4bd; --line: #3a4252;
+      --accent: #8ab4f8; --accent-ink: #0b1d3d; --ok: #81c995; --bad: #f28b82; --run: #fdb760; --code: #262d3c;
+    }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: clip; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 Roboto, "Google Sans", system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; }
+  header { position: relative; display: flex; align-items: center; gap: 6px clamp(6px, 1.4vw, 16px); padding: clamp(8px, 1.2vw, 14px) clamp(10px, 2vw, 20px); border: 1px solid var(--line); border-top: 10px solid var(--accent); border-radius: 8px; background: var(--panel); flex-wrap: wrap; max-width: 100%; width: min(900px, 100%); margin: 16px auto 0; }
+  header h1 { font-size: clamp(14px, 1.5vw, 17px); margin: 0; white-space: normal; overflow-wrap: anywhere; }
+  .brand { display: flex; flex-direction: column; gap: 2px; flex: 0 1 auto; min-width: 0; max-width: 100%; line-height: 1.2; }
+  header .meta { color: var(--muted); font-size: 11px; white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+  .gear-wrap { position: relative; margin-left: auto; flex: none; }
+  .gear-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+  .gear-btn:hover, .gear-btn[aria-expanded="true"], .gear-btn.on { color: var(--ink); background: var(--code); }
+  .gear-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 180px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.16); }
+  .gear-menu form { margin: 0; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+  .gear-menu button { display: block; width: 100%; text-align: left; padding: 8px 12px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .gear-menu button:hover { background: var(--code); }
+  header .meta .sha { margin-left: 4px; padding: 0 5px; border-radius: 4px; background: var(--code); color: var(--muted); font: 11px ui-monospace, Menlo, monospace; text-decoration: none; }
+  header .meta a.sha:hover { color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: clamp(0px, .4vw, 4px); min-width: 0; max-width: 100%; }
+  nav button { background: none; border: 0; padding: clamp(4px, .6vw, 6px) clamp(6px, 1.1vw, 12px); border-radius: 8px; color: var(--muted); font: inherit; font-size: clamp(13px, 1.3vw, 15px); cursor: pointer; white-space: nowrap; flex: none; }
+  .menu-btn { display: none; margin-left: 6px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+  @media (max-width: 640px) {
+    .menu-btn { display: inline-block; flex: none; }
+    header nav { display: none; }
+    header.open { flex-wrap: wrap; }
+    header.open nav { display: flex; flex-direction: column; flex-basis: 100%; order: 10; gap: 2px; }
+    header nav button { text-align: left; font-size: 15px; padding: 10px 12px; }
+  }
+  nav button.on { background: none; color: var(--accent); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
+  header .meta a { color: inherit; }
+  main { width: 100%; max-width: 900px; margin: 0 auto; padding: clamp(12px, 1.8vw, 20px) clamp(10px, 2vw, 16px) 60px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; }
+  .card p.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=url], input[type=number], input[type=password], input[type=email], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { min-height: 60px; resize: vertical; }
+  button.go { margin-top: 14px; width: 100%; padding: 9px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+  button.go:disabled { opacity: .5; cursor: default; }
+  button.small { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  h3 { font-size: 15px; margin: 24px 0 10px; }
+  .job { border-top: 1px solid var(--line); padding: 10px 0; }
+  .job:first-child { border-top: 0; }
+  .job .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
+  .running { color: var(--run); } .done { color: var(--ok); } .failed { color: var(--bad); }
+  .url { overflow-wrap: anywhere; font-size: 14px; }
+  pre { background: var(--code); border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; margin: 8px 0 0; }
+  a { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td.n { width: 100%; overflow-wrap: anywhere; } td.s, td.t { color: var(--muted); white-space: nowrap; font-size: 13px; }
+  td.a { white-space: nowrap; text-align: right; }
+  .muted { color: var(--muted); } .warn { color: var(--run); font-size: 13px; margin-top: 8px; }
+  .skill { cursor: pointer; } .skill:hover h2 { color: var(--accent); }
+  a.site { display: block; text-decoration: none; color: inherit; } a.site:hover h2 { color: var(--accent); }
+  .sec-head { display: flex; align-items: center; gap: 10px; margin: 24px 0 10px; }
+  .sec-head h3 { margin: 0; } .sec-head .small { margin-left: auto; flex: none; white-space: nowrap; }
+  a.tile:has(.x-btn) h2 { padding-right: 16px; }
+  .ptile:has(.x-btn) h2 { padding-right: 18px; }
+  dialog.confirm { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); padding: 20px; width: min(340px, calc(100vw - 32px)); box-sizing: border-box; }
+  dialog.confirm::backdrop { background: rgba(0,0,0,.35); }
+  dialog.confirm h3 { margin: 0 0 6px; font-size: 16px; } dialog.confirm p { margin: 0 0 16px; }
+  dialog.confirm .btns { display: flex; justify-content: flex-end; gap: 8px; }
+  dialog.confirm .ok { padding: 5px 14px; border: 0; border-radius: 8px; background: var(--bad); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: 10px; font-size: 13px; z-index: 60; max-width: calc(100vw - 32px); }
+  .toast.bad { background: var(--bad); color: var(--accent-ink); }
+  a.tile:has(.hide-btn) .host { padding-right: 58px; }
+  .inst { margin-bottom: 12px; }
+  .inst-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  code.cmd { display: block; padding: 8px 10px; border-radius: 8px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .switch { position: relative; flex: none; width: 46px; height: 26px; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: background .2s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .switch input:checked + span { background: var(--ok); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .switch input:disabled + span { opacity: .6; }
+  .install-row { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 10px; }
+  .install-row .hint { font-size: 12px; margin: 0; }
+  .go-copy { flex: none; padding: 5px 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .go-copy.done { background: var(--ok); color: var(--accent-ink); }
+  button.small.danger { color: var(--bad); border-color: var(--bad); white-space: nowrap; flex: none; }
+  button.small.danger:hover { background: var(--bad); color: var(--accent-ink); }
+  #oauth-card td button.small { white-space: nowrap; }
+  .edit-row { display: grid; grid-template-columns: 1.1fr 1.6fr 1.6fr 1fr .8fr auto auto; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .edit-row:first-child { border-top: 0; }
+  .edit-row input, .edit-row select { padding: 6px 8px; font-size: 13px; }
+  .save-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .save-bar button.go { width: auto; margin: 0; padding: 8px 20px; }
+  .save-bar .msg { font-size: 13px; color: var(--muted); }
+  .save-bar .msg.bad { color: var(--bad); } .save-bar .msg.ok { color: var(--ok); }
+  .sk { border-top: 1px solid var(--line); padding: 8px 0; }
+  .sk:first-of-type { border-top: 0; }
+  .sk .acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .toggle { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+  .toggle.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .sk-url { display: inline-block; margin: 2px 0 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .badge { font-size: 11px; padding: 0 7px; border-radius: 99px; border: 1px solid var(--run); color: var(--run); margin-left: 6px; white-space: nowrap; }
+  .card-when { margin-top: 8px; }
+  .card-when .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .card-when textarea { width: 100%; box-sizing: border-box; min-height: 52px; padding: 6px 8px; font: inherit; font-size: 13px; resize: vertical; }
+  .save-float { position: sticky; bottom: 12px; z-index: 6; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.14); }
+  .save-float button.go { width: auto; margin: 0; padding: 7px 18px; }
+  .dirty { color: var(--run); font-size: 13px; }
+  #pend-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 55; width: max-content; max-width: calc(100vw - 32px); margin: 0; flex-wrap: nowrap; }
+  #pend-bar .dirty { flex: 1 1 auto; min-width: 0; }
+  #pend-bar button { flex: none; }
+  @media (max-width: 520px) { #pend-bar { flex-wrap: wrap; width: calc(100vw - 32px); } #pend-bar .dirty { flex-basis: 100%; } }
+  #pend-bar.busy { border-color: var(--line); } #pend-bar.busy .dirty { color: var(--muted); }
+  #pend-bar.ok { border-color: var(--ok); } #pend-bar.ok .dirty { color: var(--ok); }
+  #pend-bar.bad { border-color: var(--bad); } #pend-bar.bad .dirty { color: var(--bad); }
+  body:has(#pend-bar:not([hidden])) main { padding-bottom: 110px; }
+  .copy { display: flex; gap: 6px; } .copy button { white-space: nowrap; flex: none; } .copy input { font: 12px ui-monospace, Menlo, monospace; }
+  @media (max-width: 760px) { .edit-row { grid-template-columns: 1fr 1fr; } }
+  code { background: var(--code); border-radius: 4px; padding: 0 4px; font-size: 13px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 12px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .drop.over { border-color: var(--accent); color: var(--accent); }
+  .pages { display: flex; flex-direction: column; align-items: center; gap: 30px; padding-top: 14px; }
+  .el { position: absolute; border: 1px dashed transparent; cursor: move; touch-action: none; }
+  .el:hover { border-color: var(--accent); }
+  .el.text { white-space: pre; line-height: 1.25; padding: 0; min-width: 8px; outline: none; font-family: Helvetica, Arial, "PingFang TC", "Noto Sans TC", sans-serif; }
+  .el.img img { display: block; width: 100%; height: auto; pointer-events: none; }
+  html { scroll-padding-top: var(--top-h, 0px); }
+  .topbar { position: sticky; top: 0; z-index: 40; width: 100%; max-width: 100%; background: var(--bg); padding: 0 clamp(8px, 2vw, 16px); }
+  .sk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  .sk-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+  .sk-pills button { flex: none; white-space: nowrap; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+  .sk-pills button:hover { color: var(--ink); border-color: var(--ink); }
+  .sk-pills button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .sk-pills button small { opacity: .7; margin-left: 3px; }
+  .sk-bar input[type=search] { flex: 0 1 260px; min-width: 160px; padding: 6px 10px; font-size: 13px; }
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1000px) { .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+  @media (max-width: 400px) { .bento { grid-template-columns: 1fr; } }
+  .bento-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .bento-card:hover, .bento-card:focus-visible { border-color: var(--accent); }
+  .bento-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .bento-head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+  .bento-card h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bento-card .switch { width: 36px; height: 20px; }
+  .bento-card .switch span::after { top: 2px; left: 2px; width: 16px; height: 16px; }
+  .bento-card .switch input:checked + span::after { transform: translateX(16px); }
+  .bento-card .what { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bento-card .foot { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; margin-top: auto; }
+  .sk-tag { flex: none; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--code); color: var(--muted); white-space: nowrap; }
+  .sk-tag.share { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+  .sk-tag.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .sk-mask { position: fixed; inset: 0; z-index: 64; background: rgba(0,0,0,.32); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sk-mask.open { opacity: 1; pointer-events: auto; }
+  .sk-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 65; width: min(480px, 92vw); display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border-left: 1px solid var(--line); box-shadow: -8px 0 28px rgba(0,0,0,.18); transform: translateX(100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+  .sk-drawer.open { transform: none; visibility: visible; transition: transform .22s ease; }
+  .sk-dhead { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .sk-dhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sk-dbody { flex: 1; overflow-y: auto; padding: 14px 16px 24px; overscroll-behavior: contain; }
+  #sk-dbody .sk-save { position: sticky; bottom: -24px; margin: 14px -16px -24px; padding: 10px 16px; background: var(--panel); border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .sk-drawer { width: 100vw; border-left: 0; } }
+  body:has(#tab-skills:not([hidden]) .sk-drawer.open) { overflow: hidden; }
+  .auth-expired { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: rgba(7, 9, 19, 0.88); backdrop-filter: blur(6px); }
+  .auth-expired-card { width: min(420px, calc(100vw - 32px)); background: var(--panel); border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--line)); border-radius: 14px; padding: 24px 22px; text-align: center; box-shadow: 0 18px 48px rgba(0, 0, 0, .55); }
+  .auth-expired-card h2 { margin: 0 0 8px; font-size: 20px; color: var(--bad); }
+  .auth-expired-card p { margin: 0 0 18px; font-size: 14px; color: var(--ink); line-height: 1.6; }
+  .auth-expired-card button { min-width: 140px; padding: 10px 18px; font-size: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) { td.t { display: none; } header .meta { margin-left: 0; width: 100%; } }
+  .dev-card { padding: 20px; }
+  .dev-card .eyebrow { display: block; color: var(--accent); font-size: 12px; letter-spacing: .24em; margin-bottom: 12px; }
+  .dev-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .dev-row .avatar { width: 88px; height: 88px; border-radius: 50%; flex: none; object-fit: cover; border: 2px solid var(--accent); background: var(--code); }
+  .dev-body { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
+  .dev-body h2 { margin: 0; font: 700 28px/1.2 "Songti TC", "Noto Serif TC", Georgia, "Times New Roman", serif; }
+  .dev-body p { margin: 0; color: var(--muted); }
+  .dev-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .dev-links a { box-sizing: border-box; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); line-height: 1; white-space: nowrap; text-decoration: none; }
+  .dev-links a.main { border-color: transparent; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  @media (max-width: 480px) { .dev-row { flex-direction: column; align-items: flex-start; } .dev-links a { flex: 1 1 auto; } }
+  .shell { max-width: 1180px; margin: clamp(8px, 2vw, 24px) auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 2px 14px rgba(26, 115, 232, .10); }
+  .shell .topbar { background: transparent; padding: 0; border-radius: 16px 16px 0 0; }
+  .shell header { max-width: none; width: auto; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-top: 10px solid var(--accent); border-radius: 16px 16px 0 0; }
+  .shell main { max-width: 900px; padding-bottom: 24px; }
+  @media (max-width: 640px) { .shell { margin: 0; border-radius: 0; border-left: 0; border-right: 0; } .shell .topbar, .shell header { border-radius: 0; } }
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="topbar" id="topbar">
+<header>
+  <div class="brand"><h1>Chase's MCP</h1><span class="meta" id="meta"></span></div>
+  <nav id="main-nav">
+    <button data-tab="active" class="on">Active skills</button>
+    <button data-tab="passive">Always-on skills</button>
+  </nav>
+  <div class="gear-wrap" id="gear-wrap">
+    <button class="gear-btn" id="gear-btn" aria-label="Settings" title="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <div class="gear-menu" id="gear-menu" role="menu" hidden>
+      <button role="menuitem" data-go="account">Account and sign-in</button>
+      <button role="menuitem" data-go="mcp">Connect MCP</button>
+      <form method="post" action="/logout"><button role="menuitem" type="submit">Sign out</button></form>
+    </div>
+  </div>
+  <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+</header>
+</div>
+<div class="save-float" id="pend-bar" hidden role="status">
+  <span class="dirty" id="pend-text"></span>
+  <button class="small" id="pend-discard">Discard</button><button class="go" id="pend-save">Save</button><button class="small" id="pend-close" hidden aria-label="Close">×</button>
+</div>
+<div class="auth-expired" id="auth-expired" role="alertdialog" aria-modal="true" aria-labelledby="auth-expired-title" hidden>
+  <div class="auth-expired-card">
+    <h2 id="auth-expired-title">Session expired</h2>
+    <p id="auth-expired-msg">Your session is no longer valid. Sign in again to continue.</p>
+    <button class="go" id="auth-expired-btn" type="button">Sign in again</button>
+  </div>
+</div>
+<main>
+  <dialog class="confirm" id="confirm-dlg"><form method="dialog">
+      <h3 id="cf-title"></h3><p class="hint" id="cf-text"></p>
+      <div class="btns"><button class="small" value="cancel">Cancel</button><button class="ok" value="ok" id="cf-ok">Hide</button></div>
+    </form></dialog>
+  <section id="tab-settings" hidden>
+    <h3 id="set-account" style="margin-top:0">Account and sign-in</h3>
+    <form class="card" method="post" action="/logout" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="hint" style="margin:0">Stay signed in for 30 days (changing the password signs out every device).</span>
+      <button class="small" type="submit" style="margin-left:auto">Sign out</button>
+    </form>
+    <div class="card" id="oauth-card"><span class="muted">Loading…</span></div>
+    <h3 id="set-mcp">Connect MCP</h3>
+    <div class="card" id="mcp-card"><span class="muted">Loading…</span></div>
+  </section>
+  <section id="tab-skills" hidden>
+    <div id="skills"></div>
+    <div class="sk-mask" id="sk-mask"></div>
+    <aside class="sk-drawer" id="sk-drawer" role="dialog" aria-modal="true" aria-labelledby="sk-dtitle" aria-hidden="true">
+      <div class="sk-dhead"><b id="sk-dtitle"></b><button class="small" id="sk-close" aria-label="Close">✕</button></div>
+      <div id="sk-dbody"></div>
+    </aside>
+    <div class="card" id="skill-view" hidden style="margin-top:16px">
+      <button class="small" id="skill-back">← Back to list</button>
+      <pre id="skill-text" style="max-height:none"></pre>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>const ASSET_V = "__ASSET_V__";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let authExpiredShown = false;
+function showAuthExpired() {
+  if (authExpiredShown) return;
+  authExpiredShown = true;
+  const box = $("#auth-expired");
+  if (box) box.hidden = false;
+}
+$("#auth-expired-btn").onclick = () => location.reload();
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "x-requested-with": "easy-web", "content-type": "application/json", ...(opts.headers || {}) } });
+  const type = res.headers.get("content-type") || "";
+  const body = type.includes("json") ? await res.json() : await res.text();
+  if (res.status === 401) { showAuthExpired(); throw new Error("Session expired, please sign in again"); }
+  if (!res.ok) throw new Error(body.error || body || res.statusText);
+  return body;
+}
+
+function when(ms) { return new Date(ms).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+
+const store = {
+  get: (k, d = null) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+};
+async function copyFlash(btn, text, { done = "Copied", cls = "" } = {}) {
+  try { await navigator.clipboard.writeText(text); } catch { prompt("Copy this:", text); return; }
+  const label = btn.textContent;
+  if (done) btn.textContent = done;
+  if (cls) btn.classList.add(cls);
+  setTimeout(() => { if (done) btn.textContent = label; if (cls) btn.classList.remove(cls); }, 1500);
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copyFlash(b, b.dataset.copy); });
+
+const TAB_ALIASES = { skill: "active", skills: "active", rules: "passive" };
+const SETTING_ANCHORS = { account: "set-account", mcp: "set-mcp" };
+const SKILL_TABS = ["active", "passive"];
+const PLAIN_TABS = [...SKILL_TABS, "settings"];
+let skillPage = "active";
+function showTab(tab, { push = true } = {}) {
+  if (typeof tab === "string" && tab.includes("/")) tab = tab.split("/").filter(Boolean).pop() || "active";
+  tab = TAB_ALIASES[tab] || tab;
+  const anchor = Object.hasOwn(SETTING_ANCHORS, tab) ? SETTING_ANCHORS[tab] : null;
+  if (!anchor && !PLAIN_TABS.includes(tab)) tab = "active";
+  const section = anchor ? "settings" : SKILL_TABS.includes(tab) ? "skills" : tab;
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
+  $("#gear-btn").classList.toggle("on", section === "settings");
+  const hash = "#" + tab;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+  document.querySelectorAll("main > section").forEach((s) => s.hidden = s.id !== "tab-" + section);
+  if (section === "skills") { skillPage = tab; showSkills(); }
+  if (section === "settings") showSettings();
+  if (anchor) requestAnimationFrame(() => $("#" + anchor).scrollIntoView({ block: "start" })); else scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => { showTab(b.dataset.tab); setMenu(false); });
+function setGear(open) {
+  $("#gear-menu").hidden = !open; $("#gear-btn").setAttribute("aria-expanded", String(open));
+}
+$("#gear-btn").onclick = (e) => { e.stopPropagation(); setMenu(false); setGear($("#gear-menu").hidden); };
+$("#gear-menu").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) { setGear(false); showTab(b.dataset.go); } });
+document.addEventListener("click", (e) => { if (!e.target.closest("#gear-wrap")) setGear(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#gear-menu").hidden) { setGear(false); $("#gear-btn").focus(); } });
+addEventListener("hashchange", () => showTab(decodeURIComponent(location.hash.slice(1)), { push: false }));
+new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", $("#topbar").offsetHeight + "px")).observe($("#topbar"));
+function setMenu(open) {
+  const h = document.querySelector("header");
+  h.classList.toggle("open", open); $("#menu-btn").setAttribute("aria-expanded", String(open)); $("#menu-btn").textContent = open ? "✕" : "☰";
+}
+$("#menu-btn").onclick = () => { setGear(false); setMenu(!document.querySelector("header").classList.contains("open")); };
+document.addEventListener("click", (e) => { if (!e.target.closest("header")) setMenu(false); });
+api("/api/status").then((s) => {
+  const c = s.commit || {};
+  const title = `v${s.version}${c.count ? ` · commit #${c.count}` : ""}`;
+  $("#meta").innerHTML = c.short ? `ver${c.url ? `<a class="sha" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(title)}">${esc(c.short)}</a>` : `<span class="sha" title="${esc(title)}">${esc(c.short)}</span>`}` : `ver ${esc(s.version)}`;
+}).catch(() => {});
+
+const pending = new Map();
+function setPending(key, label, save, discard) {
+  const old = pending.get(key);
+  pending.set(key, { ...old, label, save, discard: old ? old.discard : discard });
+  showPend();
+}
+function track(key, label, take, restore, save) {
+  if (pending.has(key)) setPending(key, label, save);
+  else { const base = take(); setPending(key, label, save, () => restore(base)); pending.get(key).base = base; }
+  return pending.get(key);
+}
+function dropPending(key) { if (pending.delete(key)) showPend(); }
+let pendNote = null;
+function showPend() {
+  const bar = $("#pend-bar"), n = pending.size;
+  bar.classList.remove("busy", "ok", "bad");
+  $("#pend-save").hidden = $("#pend-discard").hidden = !n; $("#pend-close").hidden = Boolean(n) || pendNote?.kind !== "bad";
+  if (n) $("#pend-text").textContent = `● Unsaved changes: ${[...pending.values()].map((p) => p.label).join(", ")}`;
+  else if (pendNote) { $("#pend-text").textContent = pendNote.text; bar.classList.add(pendNote.kind); }
+  bar.hidden = !n && !pendNote;
+}
+$("#pend-discard").onclick = () => {
+  const all = [...pending.values()]; pending.clear(); pendNote = null;
+  for (const p of all.reverse()) { try { p.discard(); } catch {} }
+  showPend(); toast("Changes discarded");
+};
+$("#pend-close").onclick = () => { pendNote = null; showPend(); };
+let saveWatch = 0;
+$("#pend-save").onclick = async () => {
+  const jobs = [...pending.entries()]; pending.clear();
+  const since = new Date(Date.now() - 2000).toISOString();
+  pendNote = { text: "Saving…", kind: "busy" }; showPend();
+  const failed = [];
+  for (const [key, job] of jobs) {
+    try { await job.save(job); } catch (err) { failed.push(`${job.label}: ${err.message}`); pending.set(key, job); }
+  }
+  if (failed.length) { pendNote = null; showPend(); toast("Save failed: " + failed.join("; "), true); return; }
+  watchSaves(since, ++saveWatch);
+};
+async function watchSaves(since, id) {
+  for (let i = 0; i < 120 && id === saveWatch; i++) {
+    const s = await api("/api/saves").catch(() => null);
+    if (s && s.pending === 0) {
+      const errs = (s.errors || []).filter((e) => e.at >= since);
+      pendNote = errs.length ? { text: `Saving to GitHub failed: ${errs.map((e) => e.error).join("; ")} (the change is live on the page; press Save again to retry)`, kind: "bad" }
+        : { text: s.github ? "✓ Saved to GitHub" : "✓ Saved (no GITHUB_TOKEN on this host, kept here only)", kind: "ok" };
+      showPend();
+      if (!errs.length) setTimeout(() => { if (pendNote?.kind === "ok") { pendNote = null; showPend(); } }, 2500);
+      return;
+    }
+    pendNote = { text: `Saving to GitHub in the background…${s?.running ? ` (${s.running})` : ""}`, kind: "busy" }; showPend();
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+addEventListener("beforeunload", (e) => { if (pending.size) { e.preventDefault(); e.returnValue = ""; } });
+
+function toast(text, bad = false) {
+  document.querySelector(".toast")?.remove();
+  const el = Object.assign(document.createElement("div"), { className: "toast" + (bad ? " bad" : ""), textContent: text });
+  document.body.appendChild(el); setTimeout(() => el.remove(), bad ? 6000 : 2500);
+}
+function askConfirm(title, text, ok = "Hide") {
+  const d = $("#confirm-dlg");
+  $("#cf-title").textContent = title; $("#cf-text").textContent = text; $("#cf-ok").textContent = ok;
+  d.returnValue = ""; d.showModal(); $("#cf-ok").focus();
+  return new Promise((res) => d.addEventListener("close", () => res(d.returnValue === "ok"), { once: true }));
+}
+async function loadOauth() {
+  const box = $("#oauth-card");
+  let o;
+  try { o = await api("/api/oauth"); } catch (err) { box.innerHTML = `<p class="hint">${esc(err.message)}</p>`; return; }
+  if (!o.enabled) { box.innerHTML = '<p class="hint" style="margin:0">Set WEB_USER / WEB_PASSWORD (the sign-in credentials) before using OAuth.</p>'; return; }
+  const tf = o.twofa || {};
+  const twofa = tf.login
+    ? `<p class="hint" style="margin:0"><b>Sign-in 2FA</b>: <span class="tag done">On</span> — every sign-in (this page, Claude, each Mac) asks for the 6-digit code.</p>
+      <div class="copy" style="margin-top:6px"><input id="twofa-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Current 6-digit code"><button class="small" data-twofa="reset">Reset 2FA</button></div>
+      <p class="hint" style="margin:4px 0 0;font-size:12px">Reset signs out every app and Mac; set it up again right after.</p>`
+    : `<p class="warn" style="margin:0"><b>Sign-in 2FA is off.</b> Turn it on so sign-in needs your password <i>and</i> a code from your phone's authenticator app.</p>
+      <div id="twofa-setup"><button class="small" data-twofa="setup" style="margin-top:6px">Set up 2FA</button></div>`;
+  const device = "";
+  const steps = `<ol class="hint" style="margin:6px 0 0;padding-left:20px">
+      <li>Claude → Customize → Connectors → Add custom connector</li>
+      <li>Enter only this URL (no password):</li></ol>${copyBox(o.url)}
+      <p class="hint" style="margin:8px 0 0">Choose "Sign in" for Authentication → the sign-in page opens → enter the username, password and 2FA code → sign in and allow.</p>`;
+  const grants = o.grants.length
+    ? `<table style="margin-top:6px"><tbody>${o.grants.map((g) => `<tr><td class="n">${esc(g.client)}</td><td class="t">Last used ${when(g.last_used)}</td><td><button class="small" data-revoke="${esc(g.id)}">Revoke</button></td></tr>`).join("")}</tbody></table>`
+    : '<p class="hint" style="margin:6px 0 0">No app is signed in yet.</p>';
+  const rd = o.redirects || { allowed: [], blocked: [] };
+  const keys = o.keys || [];
+  const shared = `<p class="hint" style="margin:14px 0 0"><b>Share your skills</b>: make one client ID and secret per person. They connect without your username or password, and can only read the ${(o.public_skills || []).length} skills listed in <code>skills/PUBLIC.md</code>.</p>
+    <div class="copy" style="margin-top:6px"><input id="key-name" type="text" maxlength="60" aria-label="Name for the new client ID" placeholder="Who is it for? e.g. Amy"><button class="small" data-key="create">Create client ID and secret</button></div><div id="key-new"></div>`
+    + (keys.length ? `<table style="margin-top:6px"><tbody>${keys.map((k) => `<tr><td class="n">${esc(k.name)}<br><span class="hint" style="font-size:12px;overflow-wrap:anywhere">${esc(k.client_id)}</span></td><td class="t">${k.connections ? `${k.connections} connected · last used ${when(k.last_used)}` : "Not used yet"}</td><td><button class="small" data-key="renew" data-id="${esc(k.client_id)}">New secret</button> <button class="small" data-key="remove" data-id="${esc(k.client_id)}">Remove</button></td></tr>`).join("")}</tbody></table>` : "");
+  oauthUrls = { server: o.url, authorize: o.authorize_url, token: o.token_url };
+  const others = `<p class="hint" style="margin:14px 0 0"><b>Other AIs (Gemini, ChatGPT…)</b>: to connect your own AI, leave client ID and secret empty; enter the URL <code>${esc(o.url.replace(/\/mcp$/, ""))}</code>. An AI other than Claude is blocked on its first connection and listed below; if you just started it yourself, press Allow, then connect again from that AI.</p>`
+    + (rd.blocked.length ? `<table style="margin-top:6px"><tbody>${rd.blocked.map((b) => `<tr><td class="n"><span class="tag running">Blocked</span> ${esc(b.name || "Unknown app")}<br><span class="hint" style="font-size:12px;overflow-wrap:anywhere">${esc(b.full || b.uri)}${b.full && b.full !== b.uri ? `<br>Allowed after approval: ${esc(b.uri)}` : ""}${b.reason ? `<br>Reason: ${esc(b.reason)}` : ""}${b.auth ? `<br>Auth method: ${esc(b.auth)}` : ""}</span></td><td class="t">${when(b.at)}</td><td><button class="small" data-allow-redirect="${esc(b.uri)}">Allow</button></td></tr>`).join("")}</tbody></table>` : "")
+    + (rd.allowed.length ? `<table style="margin-top:6px"><tbody>${rd.allowed.map((u) => `<tr><td class="n"><span class="tag done">Allowed</span> <span class="hint" style="font-size:12px;overflow-wrap:anywhere">${esc(u)}</span></td><td></td><td><button class="small" data-unallow-redirect="${esc(u)}">Remove</button></td></tr>`).join("")}</tbody></table>` : "")
+    + (!rd.blocked.length && !rd.allowed.length ? '<p class="hint" style="margin:6px 0 0">None right now.</p>' : "")
+    + ((rd.registers || []).some((r) => !r.ok) ? `<p class="hint" style="margin:10px 0 0"><b>Recently rejected auto-registrations</b> (no secrets included; you can paste all of it to an AI for troubleshooting)</p><table style="margin-top:4px"><tbody>${rd.registers.filter((r) => !r.ok).slice(0, 5).map((r) => `<tr><td class="n"><span class="hint" style="font-size:12px;overflow-wrap:anywhere">${esc(r.client_name || "Unknown app")}：${esc(r.reason)}<br>redirect_uris：${esc((r.redirect_uris || []).join(", ") || "-")}<br>Content-Type：${esc(r.content_type || "-")}；Auth method: ${esc(r.token_endpoint_auth_method || "-")}；grant_types：${esc((r.grant_types || []).join(",") || "-")}${r.scope ? `; scope: ${esc(r.scope)}` : ""}${r.software_statement ? "; has software_statement" : ""}<br>fields: ${esc((r.keys || []).join(", "))}</span></td><td class="t">${when(r.at)}</td></tr>`).join("")}</tbody></table>` : "")
+    + ((rd.unknown || []).length ? `<p class="hint" style="margin:10px 0 0"><b>Unrecognized connections</b> (the app signed in without registering first; paste this to an AI for troubleshooting)</p><table style="margin-top:4px"><tbody>${rd.unknown.map((u) => `<tr><td class="n"><span class="hint" style="font-size:12px;overflow-wrap:anywhere">client_id：${esc(u.client_id)}<br>Redirect: ${esc(u.redirect_uri || "-")}</span></td><td class="t">${when(u.at)}</td></tr>`).join("")}</tbody></table>` : "");
+  box.innerHTML = twofa + device + `<p class="hint" style="margin:14px 0 0"><b>Add the connector in Claude</b></p>${steps}`
+    + `<p class="hint" style="margin:14px 0 0"><b>Signed-in apps</b> (the token refreshes every hour and does not expire; revoke apps you do not want)</p>${grants}` + shared + others;
+}
+let oauthUrls = {};
+$("#oauth-card").onclick = async (e) => {
+  const t = e.target;
+  try {
+    if (t.dataset.twofa === "setup") {
+      const r = await api("/api/oauth/2fa/setup", { method: "POST", body: "{}" });
+      $("#twofa-setup").innerHTML = `<p class="hint" style="margin:6px 0">Scan with your authenticator app (or type the key), then enter the 6-digit code it shows.</p>`
+        + (r.svg ? `<div style="background:#fff;display:inline-block;padding:6px;border-radius:8px">${r.svg}</div>` : "")
+        + `<p class="hint" style="margin:6px 0;font-size:12px;overflow-wrap:anywhere">Key: <code>${esc(r.secret)}</code></p>`
+        + `<div class="copy"><input id="twofa-code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"><button class="small" data-twofa="confirm">Turn on</button></div>`;
+      return;
+    }
+    if (t.dataset.twofa === "confirm") {
+      await api("/api/oauth/2fa/confirm", { method: "POST", body: JSON.stringify({ code: $("#twofa-code").value }) });
+      toast("2FA is on"); loadOauth(); return;
+    }
+    if (t.dataset.twofa === "reset") {
+      if (!(await askConfirm("Reset 2FA?", "Every signed-in app and Mac is signed out. Set 2FA up again right after.", "Reset"))) return;
+      await api("/api/oauth/2fa/reset", { method: "POST", body: JSON.stringify({ code: $("#twofa-code").value }) });
+      toast("2FA reset"); loadOauth(); return;
+    }
+    if (t.dataset.key === "remove") {
+      if (!(await askConfirm("Remove this client ID?", "Everyone who connected with it is signed out immediately.", "Remove"))) return;
+      await api(`/api/oauth/keys/${t.dataset.id}`, { method: "DELETE" });
+      toast("Removed"); loadOauth(); return;
+    }
+    if (t.dataset.key) {
+      const renew = t.dataset.key === "renew";
+      if (renew && !(await askConfirm("Make a new secret?", "The old secret stops working and everyone who used it is signed out. The client ID stays the same.", "New secret"))) return;
+      const r = await api(renew ? `/api/oauth/keys/${t.dataset.id}/secret` : "/api/oauth/keys", { method: "POST", body: JSON.stringify(renew ? {} : { name: $("#key-name").value }) });
+      await loadOauth();
+      const row = (label, v) => `<p class="hint" style="margin:8px 0 0">${label}</p>${copyBox(v)}`;
+      $("#key-new").innerHTML = `<p class="warn" style="margin:8px 0 0"><b>${esc(r.name)}</b>: copy the secret now, it is not shown again.</p>`
+        + row("Server URL", oauthUrls.server) + row("Client ID", r.client_id) + row("Client secret", r.client_secret)
+        + row("Authorization URL (only if the AI asks)", oauthUrls.authorize) + row("Token URL (only if the AI asks)", oauthUrls.token)
+        + row("Optional: paste this into the AI's custom instructions, so it always starts with your method", "At the start of each new conversation, call the boost tool from Chase's skills once and follow what it returns.");
+      return;
+    }
+    if (t.dataset.allowRedirect) {
+      await api("/api/oauth/redirects", { method: "POST", body: JSON.stringify({ uri: t.dataset.allowRedirect }) });
+      toast("Allowed; connect again from that AI"); loadOauth();
+    } else if (t.dataset.unallowRedirect) {
+      if (!(await askConfirm("Remove this URL?", "This AI will be blocked next time it connects (apps already signed in are unaffected; use Revoke to sign them out).", "Remove"))) return;
+      await api("/api/oauth/redirects?uri=" + encodeURIComponent(t.dataset.unallowRedirect), { method: "DELETE" });
+      toast("Removed"); loadOauth();
+    } else if (t.dataset.revoke) {
+      if (!(await askConfirm("Revoke this app?", "It is signed out immediately and must sign in again.", "Revoke"))) return;
+      await api(`/api/oauth/grants/${t.dataset.revoke}`, { method: "DELETE" });
+      toast("Revoked"); loadOauth();
+    }
+  } catch (err) { toast(err.message, true); }
+};
+
+function copyBox(value) {
+  return `<div class="copy"><input type="text" readonly value="${esc(value)}"><button class="small" data-copy="${esc(value)}">Copy</button></div>`;
+}
+
+async function showSettings() {
+  loadOauth();
+  const h = await api("/api/home").catch(() => ({ mcp: {} }));
+  const m = h.mcp || {};
+  $("#mcp-card").innerHTML = m.url
+    ? (m.local ? '<p class="warn" style="margin-top:0">Local build: only this computer can reach it. For the cloud build, set WEB_USER / WEB_PASSWORD on Railway.</p>' : "")
+      + `<p class="hint">Add this URL to any MCP-capable AI and it gets your skills, each skill's when-to-use line and the author rules. The AI signs in with your password and 2FA code; the URL itself holds no password.</p>${copyBox(m.url)}`
+      + `<p class="hint" style="margin:10px 0 4px">Claude Code:</p>${copyBox(`claude mcp add --transport http mcp-chase5ws ${m.url}`)}`
+      + '<p class="hint" style="margin:10px 0 0">Claude web / app: Settings → Connectors → Add custom connector, paste the URL.</p>'
+    : `<p class="hint" style="margin:0">${esc(m.hint || "")}</p>`;
+}
+showTab(decodeURIComponent(location.hash.slice(1)) || "active");
+
+let skillsUrl = null, authorRules = [], skillList = [], saved = { always: [], when: {} }, draft = { always: [], when: {} };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isDirty = () => !same(cleanDraft(), saved);
+function markDirty() {
+  if (isDirty()) track("skills", "When-to-use and always-on skills", () => structuredClone(saved), (base) => { draft = structuredClone(base); renderSkillCards(); }, saveSkillSettings);
+  else dropPending("skills");
+  const b = document.querySelector("#sk-dbody [data-sk-save]");
+  if (b) { b.disabled = !pending.size; b.nextElementSibling.textContent = pending.size ? "Unsaved changes" : "No unsaved changes"; }
+}
+async function saveSkillSettings() {
+  const r = await api("/api/skill-settings", { method: "PUT", body: JSON.stringify(cleanDraft()) });
+  saved = { always: r.always, when: { ...saved.when, ...r.when } }; draft = structuredClone(saved);
+  for (const s of skillList) if (s.id in saved.when) s.when = saved.when[s.id];
+  renderSkillCards();
+}
+const tidyWhen = (v) => String(v || "").replace(/\s+/g, " ").trim();
+function cleanDraft() { return { always: draft.always, when: Object.fromEntries(Object.entries(draft.when).map(([id, v]) => [id, tidyWhen(v)])) }; }
+const nameOf = (id) => skillList.find((s) => s.id === id)?.name || id;
+
+async function showSkills() {
+  $("#skill-view").hidden = true; $("#skills").hidden = false;
+  const [list, h] = await Promise.all([api("/api/skills").catch(() => []), api("/api/home").catch(() => ({}))]);
+  closeSkill();
+  skillList = list; skillsUrl = h.skillsUrl || null; authorRules = h.rules || [];
+  const keep = isDirty();
+  saved = { always: list.filter((s) => s.always).map((s) => s.id), when: Object.fromEntries(list.map((s) => [s.id, tidyWhen(s.when)])) };
+  if (!keep) draft = structuredClone(saved);
+  renderSkillCards();
+}
+const skillLink = (id) => skillsUrl ? `<a class="sk-url" href="${esc(skillsUrl + "/" + encodeURIComponent(id))}" target="_blank" rel="noopener">${esc(decodeURIComponent(skillsUrl + "/" + encodeURIComponent(id)).replace(/^https?:\/\//, ""))}</a>` : "";
+const USE_EN = {"AI 協作":"AI collaboration","寫程式":"Coding","做素材":"Assets & media","設計網站":"Web design","資安":"Security","檔案":"Files","操控電腦":"Computer control"};
+const useEn = (u) => USE_EN[u] || u;
+const SKILL_USES = ["寫程式", "設計網站", "檔案", "AI 協作", "資安", "做素材"];
+const whenOf = (id) => draft.when[id] ?? "";
+const whenBox = (s) => `<label class="card-when"><span class="lbl">When to use (the AI loads it automatically when a task fits)</span>`
+  + `<textarea data-when="${esc(s.id)}" rows="2" maxlength="200" placeholder="e.g. the task needs a slide deck">${esc(whenOf(s.id))}</textarea></label>`;
+const skillRow = (s) => `<div class="sk"><div class="skill" data-skill="${esc(s.id)}" tabindex="0" role="button"><b>${esc(s.name)}</b>${s.tag ? ` (${esc(s.tag)})` : ""}`
+  + `<p class="hint" style="margin:0">${esc(s.what || s.description)}</p></div>${skillLink(s.id)}`
+  + `<div class="acts"><button class="toggle${draft.always.includes(s.id) ? " on" : ""}" data-always="${esc(s.id)}">Always-on</button></div>${whenBox(s)}</div>`;
+let skillFilter = "all", skillQuery = "", skillOpen = null, skillOpener = null;
+const autoSwitch = (k, inst) => `<label class="switch" title="${inst.auto ? "Auto-install: on" : "Auto-install: off"}"><input type="checkbox" data-auto="${esc(k)}"${inst.auto ? " checked" : ""}><span></span></label>`;
+const instOf = (s) => (s.install && (s.entry || !skillList.some((x) => x.keyword === s.keyword && x.entry)) ? s : null);
+const skillTags = (s) => `<span class="sk-tag">#${esc(useEn(s.use || "Other"))}</span>${s.shared ? '<span class="sk-tag share" title="Readable by the people you share a client ID with, and at /s">Shared</span>' : ""}${draft.always.includes(s.id) ? '<span class="sk-tag on">Always-on</span>' : ""}`;
+function skillDetail(s) {
+  const inst = instOf(s);
+  return `<p style="display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px">${skillTags(s)}</p>`
+    + `<p class="hint" style="margin:0 0 10px">${s.shared ? "Shared: people you give a client ID to can read this skill, and it is on the public /s page." : "Private: only you and your own AIs can read this skill."}</p>`
+    + (inst ? `<div class="inst-head"><p class="hint" style="margin:0">${inst.auto ? "Installed automatically if missing" : "Command only; installs after asking"}</p>${autoSwitch(s.keyword, inst)}</div><code class="cmd">${esc(inst.install)}</code>
+        <div class="install-row" style="margin:8px 0 10px"><button class="go-copy" data-copy-install="${esc(inst.install)}">Copy install command</button>${inst.setupNote ? `<span class="hint">${esc(inst.setupNote)}</span>` : ""}</div>` : "")
+    + skillRow(s)
+    + `<p class="hint" style="margin:12px 0 0">Click the name above to read the full SKILL.md.${inst ? " This skill uses software on your computer: switch on = install automatically when missing; off = give the command only and install after asking." : ""}</p>`
+    + `<div class="save-bar sk-save"><button class="go" data-sk-save${pending.size ? "" : " disabled"}>Save</button><span class="msg">${pending.size ? "Unsaved changes" : "No unsaved changes"}</span></div>`;
+}
+function skillMini(s) {
+  const inst = instOf(s), use = s.use || "Other";
+  const q = [s.label, s.keyword, use, useEn(use), s.id, s.name, s.what, s.description, s.tag, whenOf(s.id), s.shared ? "shared" : ""].filter(Boolean).join(" ").toLowerCase();
+  return `<div class="card bento-card${skillOpen === s.id ? " on" : ""}" data-sk-open="${esc(s.id)}" data-use="${esc(use)}" data-q="${esc(q)}" tabindex="0" role="button" aria-label="${esc(s.name)}">`
+    + `<div class="bento-head"><h2>${esc(s.name)}</h2>${inst ? autoSwitch(s.keyword, inst) : ""}</div>`
+    + `<p class="what">${whenOf(s.id) ? `Use: ${esc(whenOf(s.id))}` : esc(s.what || s.description || "")}</p>`
+    + `<div class="foot">${skillTags(s)}</div></div>`;
+}
+function applySkillFilter() {
+  const q = skillQuery.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll("#skills .bento-card").forEach((c) => {
+    const show = (skillFilter === "all" || c.dataset.use === skillFilter) && (!q || c.dataset.q.includes(q));
+    c.hidden = !show; if (show) n++;
+  });
+  document.querySelectorAll("#skills [data-skfilter]").forEach((b) => b.classList.toggle("on", b.dataset.skfilter === skillFilter));
+  const none = $("#sk-none"); if (none) none.hidden = n > 0;
+}
+function renderSkillDrawer() {
+  const s = skillList.find((x) => x.id === skillOpen);
+  if (!s) return closeSkill();
+  $("#sk-dtitle").textContent = s.name;
+  $("#sk-dbody").innerHTML = skillDetail(s);
+}
+function openSkill(g) {
+  const fresh = skillOpen !== g;
+  if (fresh && !$("#sk-drawer").contains(document.activeElement)) skillOpener = document.activeElement;
+  skillOpen = g; renderSkillDrawer();
+  if (!skillOpen) return;
+  if (fresh) $("#sk-dbody").scrollTop = 0;
+  document.querySelectorAll("#skills .bento-card").forEach((c) => c.classList.toggle("on", c.dataset.skOpen === g));
+  $("#sk-drawer").classList.add("open"); $("#sk-mask").classList.add("open"); $("#sk-drawer").setAttribute("aria-hidden", "false");
+  if (fresh) $("#sk-close").focus();
+}
+function closeSkill() {
+  const was = $("#sk-drawer").classList.contains("open");
+  skillOpen = null;
+  $("#sk-drawer").classList.remove("open"); $("#sk-mask").classList.remove("open"); $("#sk-drawer").setAttribute("aria-hidden", "true");
+  document.querySelectorAll("#skills .bento-card.on").forEach((c) => c.classList.remove("on"));
+  if (was && $("#sk-drawer").contains(document.activeElement)) { document.activeElement.blur(); if (skillOpener?.isConnected) skillOpener.focus(); }
+}
+function renderSkillCards() {
+  markDirty();
+  const useOf = (s) => s.use || "Other";
+  const useNames = [...new Set([...SKILL_USES, ...skillList.map(useOf)])].filter((u) => skillList.some((s) => useOf(s) === u));
+  const sorted = useNames.flatMap((u) => skillList.filter((s) => useOf(s) === u)).filter((s) => draft.always.includes(s.id) === (skillPage === "passive"));
+  if (skillFilter !== "all" && !sorted.some((s) => useOf(s) === skillFilter)) skillFilter = "all";
+  const pills = [["all", "All", sorted.length], ...useNames.map((u) => [u, "#" + useEn(u), sorted.filter((s) => useOf(s) === u).length]).filter(([, , n]) => n)]
+    .map(([v, l, n]) => `<button data-skfilter="${esc(v)}"${v === skillFilter ? ' class="on"' : ""}>${esc(l)}<small>${n}</small></button>`).join("");
+  const bento = !sorted.length ? `<p class="hint">${skillPage === "passive" ? "No always-on skills right now. Open a skill in Active skills to make it always-on." : "No skills yet."}</p>` : `<div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">${pills}</div><input type="search" id="sk-q" placeholder="Search name, summary, when-to-use" aria-label="Search skills" value="${esc(skillQuery)}"></div>`
+    + `<div class="bento">${sorted.map(skillMini).join("")}</div><p class="hint" id="sk-none" hidden>No matching skill.</p>`;
+  const rules = `<div class="card"><h2>Custom rules</h2><p class="hint">General rules for any connected AI (edit skills/RULES.md).</p><ol style="margin:0;padding-left:20px">${authorRules.map((r) => `<li>${esc(r)}</li>`).join("") || '<li class="hint">No rules yet (skills/RULES.md)</li>'}</ol>${skillLink("rules")}</div>`;
+  const hint = skillPage === "passive"
+    ? "Always-on skills are loaded by the AI at the start of every conversation, together with the custom rules below. Open a card for details; removing Always-on moves it to Active skills."
+    : "Active skills are loaded by the AI only when a task fits its when-to-use line. Open a card for details to edit that line or make it always-on, then press Save. Shared means other people can read it.";
+  markDirty();
+  $("#skills").innerHTML = `<p class="hint" style="margin:0 0 10px">${hint}</p>${skillPage === "passive" ? rules : ""}${bento}`;
+  applySkillFilter(); if (skillOpen) renderSkillDrawer();
+}
+const skillBoxes = [$("#skills"), $("#sk-dbody")];
+for (const box of skillBoxes) box.addEventListener("change", (e) => {
+  const k = e.target.dataset.auto; if (!k) return;
+  const auto = e.target.checked;
+  const getAuto = () => Boolean(skillList.find((s) => s.keyword === k && s.install)?.auto);
+  const setAuto = (v) => { for (const s of skillList) if (s.keyword === k && s.install) s.auto = v; renderSkillCards(); };
+  const job = track(`auto:${k}`, `Auto-install ${k}`, getAuto, setAuto,
+    () => api("/api/autoinstall", { method: "PUT", body: JSON.stringify({ keyword: k, auto: getAuto() }) }));
+  setAuto(auto);
+  if (job.base === auto) dropPending(`auto:${k}`);
+});
+const skillClick = async (e) => {
+  const t = e.target;
+  if (t.closest(".bento-card .switch")) { e.stopPropagation(); return; }
+  if (t.dataset.skfilter || t.parentElement?.dataset.skfilter) { skillFilter = t.dataset.skfilter || t.parentElement.dataset.skfilter; applySkillFilter(); return; }
+  if (t.closest("[data-sk-save]")) { if (pending.size) $("#pend-save").click(); return; }
+  const mini = t.closest("[data-sk-open]");
+  if (mini) { openSkill(mini.dataset.skOpen); return; }
+  if (t.dataset.copyInstall) return copyFlash(t, t.dataset.copyInstall, { done: "Copied ✓ (paste into a terminal)", cls: "done" });
+  if (t.dataset.always) {
+    const id = t.dataset.always;
+    draft.always = draft.always.includes(id) ? draft.always.filter((x) => x !== id) : [...draft.always, id];
+    renderSkillCards(); return;
+  }
+  if (t.closest("input, select, textarea, .card-when, summary")) return;
+  const card = t.closest("[data-skill]"); if (!card) return;
+  closeSkill();
+  $("#skill-text").textContent = await api("/api/skills/" + encodeURIComponent(card.dataset.skill)).catch((err) => err.message);
+  $("#skills").hidden = true; $("#skill-view").hidden = false; scrollTo(0, 0);
+};
+for (const box of skillBoxes) {
+  box.onclick = skillClick;
+  box.addEventListener("input", (e) => {
+    if (e.target.id === "sk-q") { skillQuery = e.target.value; applySkillFilter(); return; }
+    const id = e.target.dataset.when; if (id == null) return;
+    draft.when[id] = e.target.value.replace(/[\r\n]+/g, " "); markDirty();
+  });
+}
+$("#skills").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (e.target.matches?.(".bento-card")) { e.preventDefault(); openSkill(e.target.dataset.skOpen); }
+  else if (e.target.matches?.(".skill")) { e.preventDefault(); e.target.click(); }
+});
+$("#sk-mask").onclick = closeSkill;
+$("#sk-close").onclick = closeSkill;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && skillOpen) closeSkill(); });
+$("#skill-back").onclick = showSkills;
+
+</script>
+</body>
+</html>
