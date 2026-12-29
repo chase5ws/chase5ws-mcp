@@ -55,7 +55,7 @@ Check `git config user.name` / `user.email` exist before the first commit; if no
 - Always with code: `oop-design` (SA notes, one layered structure, registry factories for anything with variants). Any web page: `web-ui-kit` (Bootstrap 5, theme tokens, states, screenshot check). Waiting states: `loading-screens`. Entries strangers can reach: `bot-protection`.
 - Bug or failing test: reproduce it, find the root cause, then fix that cause; never patch the symptom. New behaviour: write the failing test first.
 - Fuzzy idea or multi-step work: write a short plan with the assumptions, agree on it, then do one step at a time and check each.
-- Smallest change that solves the task: no speculative code, no unrelated edits.
+- Smallest change that solves the task: no speculative code, no unrelated edits. Files named in the task are the limit (tests and docs aside); the same bug elsewhere gets reported, not edited.
 - Before saying done: run the command that proves it, read its output, and report what was not checked.
 - Reviewing a diff: correctness, tests, security (input, auth, secrets), then style. Answer review feedback with a check of the code, not with agreement.
 - Something measurably slow: measure first, change one thing, measure again.

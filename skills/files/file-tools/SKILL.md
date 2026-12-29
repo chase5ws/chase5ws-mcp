@@ -10,6 +10,8 @@ description: >-
 
 # file-tools
 
+One simple image: use what the computer already has (`sips`, `magick`, `cwebp`, Pillow) and do not fetch this script. `sips` may not write webp; if it fails once, use another tool.
+
 Run the script in this skill's folder:
 
 ```bash
