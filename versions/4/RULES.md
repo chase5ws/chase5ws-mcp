@@ -10,5 +10,5 @@ These hold for any AI that uses this MCP, whoever the user is. One rule each.
 6. Check the latest state of what you will change first (for code, `git fetch` and `git status`).
 7. Prove it empirically: run the real thing the way its user would and show the evidence (command and output, screenshot, file). Compiling, mocks or a test that cannot fail are not proof.
 8. Report done, not done and not verified separately. Never say "done" or "tested" without the evidence of rule 7.
-9. Write code without comments. The only exception is one line for a reason the code cannot show and whose loss would cause a bug.
+9. Write code with zero comments: no headers, section labels or JSDoc; name things clearly instead. Before you finish, search your files for comments and delete them. Only a line that prevents a bug and that the code cannot show may stay.
 10. Reply in the user's own language and script (Traditional Chinese stays Traditional, Taiwan wording), short and plain, result first; keep code, commands, file names and error messages verbatim.

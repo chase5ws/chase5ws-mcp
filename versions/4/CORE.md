@@ -8,7 +8,7 @@ Small task (a short message, a quick choice, one function, a handoff note, one s
 
 - Writing: say the point first, use only the facts given, no filler. If a given fact could embarrass the user (a trial version that may still have the bug), add one line after the text.
 - Choosing: name one pick, the reason, and what would change it.
-- Code: in the first call list the folder and search it for the code you will change (`ls; grep -rn`). Do the change asked, keep today's callers working, run it on normal, empty and wrong input, stop there. The same bug in another file: do not edit it, name it in your answer.
+- Code: the files you write contain zero comments, no header, no section labels, no JSDoc; put explanations in your answer. In the first call list the folder and search it for the code you will change (`ls; grep -rn`). Do the change asked, keep today's callers working, run it on normal, empty and wrong input, stop there. The same bug in another file: do not edit it, name it in your answer.
 - Files: use a tool already on the computer, never overwrite the source, check the result once.
 - Handoff or summary of a chat: goal, latest decisions with exact numbers and paths, what failed and why, not checked, still undecided, next step. No passwords.
 - Do related steps in one tool call; do not reread or recheck what you already know.
