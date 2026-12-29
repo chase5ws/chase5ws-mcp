@@ -4,8 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, VERSION } from "../config.js";
 import { readText } from "../lib/fs.js";
-import { ALWAYS_FILE, AUTOINSTALL_FILE, WHEN_FILE, autoInstallIn, categories, renderAutoInstall, cleanSettings, renderAlways, renderWhen } from "../skills/registry.js";
-import { githubTarget, queueRepoFile, saveStatus } from "../lib/repo.js";
+import { categories } from "../skills/registry.js";
+import { githubTarget, saveStatus } from "../lib/repo.js";
 import { restoreWebSaves } from "../lib/web-saves.js";
 import { handleMcp, mcpAllowed } from "../mcp-http.js";
 import * as oauth from "./oauth.js";
@@ -31,12 +31,6 @@ export { installLine } from "./public-skills.js";
 export { deviceAuth } from "./device-auth.js";
 
 export const health = createHealth();
-
-const repoRel = (file) => path.relative(ROOT, file).split(path.sep).join("/");
-const savedNote = (results) => results.every((r) => r.github === "unchanged") ? "沒有變更"
-  : results.some((r) => r.github === "queued") ? "已生效，正在背景存進 GitHub"
-  : results.some((r) => r.github === "committed") ? "已存進 GitHub，現在就生效（雲端會自動重新部署；本機 git pull 就會同步）"
-  : "已存檔，現在就生效（沒有設定 GITHUB_TOKEN，所以沒有推到 GitHub）";
 
 function mcpInfo(req, webLogin) {
   return webLogin ? { url: `${baseUrl(req)}/mcp`, oauth: true } : { url: `${baseUrl(req)}/mcp`, local: true };
@@ -156,13 +150,6 @@ export function createWebServer({ user, pass } = webCredentials()) {
       if (req.method === "GET" && p === "/api/autoinstall") {
         return send(res, 200, categories().flatMap((c) => c.setups.map((st) => ({ keyword: st.id, label: st.id === c.keyword ? c.label : `${c.label} · ${st.id}`, check: st.check, install: st.install, note: st.note, auto: st.auto, line: installLine(st) }))));
       }
-      if (req.method === "PUT" && p === "/api/autoinstall") {
-        const b = await readBody(req);
-        const st = categories().flatMap((c) => c.setups).find((x) => x.id === b.keyword);
-        if (!st || typeof b.auto !== "boolean") return send(res, 400, { error: "要給 keyword（有自動安裝的分類）和 auto（true / false）" });
-        const r = queueRepoFile(repoRel(AUTOINSTALL_FILE()), (t) => renderAutoInstall(t, { ...autoInstallIn(t), [st.id]: b.auto }), `網頁${b.auto ? "打開" : "關閉"}自動安裝：${st.id}`);
-        return send(res, 200, { ok: true, keyword: st.id, auto: b.auto, note: savedNote([r]) });
-      }
       if (req.method === "GET" && p === "/api/oauth") return send(res, 200, { discord: signin.discordOn(), enabled: Boolean(user && pass), url: `${baseUrl(req)}/mcp`, twofa: oauth.twofaStatus(), grants: oauth.listGrants(), redirects: oauth.listRedirects(), keys: oauth.listKeys(), authorize_url: `${baseUrl(req)}/oauth/authorize`, token_url: `${baseUrl(req)}/oauth/token`, public_skills: guestSkills().map((s) => s.name) });
       if (req.method === "POST" && p === "/api/oauth/keys") return send(res, 200, oauth.createKey((await readBody(req)).name), { "cache-control": "no-store" });
       if (req.method === "POST" && (m = /^\/api\/oauth\/keys\/([\w-]+)\/secret$/.exec(p))) return send(res, 200, oauth.renewKey(m[1]), { "cache-control": "no-store" });
@@ -177,13 +164,6 @@ export function createWebServer({ user, pass } = webCredentials()) {
       if (req.method === "POST" && p === "/api/oauth/redirects") return send(res, 200, oauth.allowRedirect((await readBody(req)).uri));
       if (req.method === "DELETE" && p === "/api/oauth/redirects") return send(res, 200, oauth.disallowRedirect(url.searchParams.get("uri") || ""));
       if (req.method === "DELETE" && (m = /^\/api\/oauth\/grants\/([\w-]+)$/.exec(p))) return send(res, 200, oauth.removeGrant(m[1]));
-      if (req.method === "PUT" && p === "/api/skill-settings") {
-        const data = cleanSettings(await readBody(req));
-        const results = [];
-        results.push(queueRepoFile(repoRel(ALWAYS_FILE()), (t) => renderAlways(t, data.always), "網頁更新常駐 skill"));
-        results.push(queueRepoFile(repoRel(WHEN_FILE()), (t) => renderWhen(t, data.when), "網頁更新適用情境"));
-        return send(res, 200, { ok: true, ...data, note: savedNote(results) });
-      }
       if (req.method === "GET" && (m = /^\/api\/skills\/([^/]+)$/.exec(p))) {
         m[1] = decodeURIComponent(m[1]);
         const text = skillText(m[1]);

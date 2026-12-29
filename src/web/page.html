@@ -95,14 +95,6 @@
   .inst { margin-bottom: 12px; }
   .inst-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   code.cmd { display: block; padding: 8px 10px; border-radius: 8px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .switch { position: relative; flex: none; width: 46px; height: 26px; cursor: pointer; }
-  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--line); transition: background .2s; }
-  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-  .switch input:checked + span { background: var(--ok); }
-  .switch input:checked + span::after { transform: translateX(20px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .switch input:disabled + span { opacity: .6; }
   .install-row { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 10px; }
   .install-row .hint { font-size: 12px; margin: 0; }
   .go-copy { flex: none; padding: 5px 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -166,9 +158,6 @@
   .bento-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .bento-head { display: flex; align-items: center; gap: 8px; min-height: 20px; }
   .bento-card h2 { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bento-card .switch { width: 36px; height: 20px; }
-  .bento-card .switch span::after { top: 2px; left: 2px; width: 16px; height: 16px; }
-  .bento-card .switch input:checked + span::after { transform: translateX(16px); }
   .bento-card .what { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bento-card .foot { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; margin-top: auto; }
   .sk-tag { flex: none; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--code); color: var(--muted); white-space: nowrap; }
@@ -216,7 +205,7 @@
   <div class="brand"><h1>Chase's MCP</h1><span class="meta" id="meta"></span></div>
   <nav id="main-nav">
     <button data-tab="active" class="on">Active skills</button>
-    <button data-tab="passive">Always-on skills</button>
+    <button data-tab="passive">Rule</button>
   </nav>
   <div class="gear-wrap" id="gear-wrap">
     <button class="gear-btn" id="gear-btn" aria-label="Settings" title="Settings" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -522,21 +511,6 @@ showTab(decodeURIComponent(location.hash.slice(1)) || "active");
 
 let skillsUrl = null, authorRules = [], skillList = [], saved = { always: [], when: {} }, draft = { always: [], when: {} };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isDirty = () => !same(cleanDraft(), saved);
-function markDirty() {
-  if (isDirty()) track("skills", "When-to-use and always-on skills", () => structuredClone(saved), (base) => { draft = structuredClone(base); renderSkillCards(); }, saveSkillSettings);
-  else dropPending("skills");
-  const b = document.querySelector("#sk-dbody [data-sk-save]");
-  if (b) { b.disabled = !pending.size; b.nextElementSibling.textContent = pending.size ? "Unsaved changes" : "No unsaved changes"; }
-}
-async function saveSkillSettings() {
-  const r = await api("/api/skill-settings", { method: "PUT", body: JSON.stringify(cleanDraft()) });
-  saved = { always: r.always, when: { ...saved.when, ...r.when } }; draft = structuredClone(saved);
-  for (const s of skillList) if (s.id in saved.when) s.when = saved.when[s.id];
-  renderSkillCards();
-}
-const tidyWhen = (v) => String(v || "").replace(/\s+/g, " ").trim();
-function cleanDraft() { return { always: draft.always, when: Object.fromEntries(Object.entries(draft.when).map(([id, v]) => [id, tidyWhen(v)])) }; }
 const nameOf = (id) => skillList.find((s) => s.id === id)?.name || id;
 
 async function showSkills() {
@@ -544,9 +518,8 @@ async function showSkills() {
   const [list, h] = await Promise.all([api("/api/skills").catch(() => []), api("/api/home").catch(() => ({}))]);
   closeSkill();
   skillList = list; skillsUrl = h.skillsUrl || null; authorRules = h.rules || [];
-  const keep = isDirty();
-  saved = { always: list.filter((s) => s.always).map((s) => s.id), when: Object.fromEntries(list.map((s) => [s.id, tidyWhen(s.when)])) };
-  if (!keep) draft = structuredClone(saved);
+  saved = { always: list.filter((s) => s.always).map((s) => s.id), when: Object.fromEntries(list.map((s) => [s.id, String(s.when || "").trim()])) };
+  draft = structuredClone(saved);
   renderSkillCards();
 }
 const skillLink = (id) => skillsUrl ? `<a class="sk-url" href="${esc(skillsUrl + "/" + encodeURIComponent(id))}" target="_blank" rel="noopener">${esc(decodeURIComponent(skillsUrl + "/" + encodeURIComponent(id)).replace(/^https?:\/\//, ""))}</a>` : "";
@@ -554,30 +527,27 @@ const USE_EN = {"AI 協作":"AI collaboration","寫程式":"Coding","做素材":
 const useEn = (u) => USE_EN[u] || u;
 const SKILL_USES = ["寫程式", "設計網站", "檔案", "AI 協作", "資安", "做素材"];
 const whenOf = (id) => draft.when[id] ?? "";
-const whenBox = (s) => `<label class="card-when"><span class="lbl">When to use (the AI loads it automatically when a task fits)</span>`
-  + `<textarea data-when="${esc(s.id)}" rows="2" maxlength="200" placeholder="e.g. the task needs a slide deck">${esc(whenOf(s.id))}</textarea></label>`;
+const whenBox = (s) => (whenOf(s.id) ? `<p class="hint" style="margin:0"><b>When to use</b>: ${esc(whenOf(s.id))}</p>` : "");
 const skillRow = (s) => `<div class="sk"><div class="skill" data-skill="${esc(s.id)}" tabindex="0" role="button"><b>${esc(s.name)}</b>${s.tag ? ` (${esc(s.tag)})` : ""}`
   + `<p class="hint" style="margin:0">${esc(s.what || s.description)}</p></div>${skillLink(s.id)}`
-  + `<div class="acts"><button class="toggle${draft.always.includes(s.id) ? " on" : ""}" data-always="${esc(s.id)}">Always-on</button></div>${whenBox(s)}</div>`;
+  + `${whenBox(s)}</div>`;
 let skillFilter = "all", skillQuery = "", skillOpen = null, skillOpener = null;
-const autoSwitch = (k, inst) => `<label class="switch" title="${inst.auto ? "Auto-install: on" : "Auto-install: off"}"><input type="checkbox" data-auto="${esc(k)}"${inst.auto ? " checked" : ""}><span></span></label>`;
 const instOf = (s) => (s.install && (s.entry || !skillList.some((x) => x.keyword === s.keyword && x.entry)) ? s : null);
-const skillTags = (s) => `<span class="sk-tag">#${esc(useEn(s.use || "Other"))}</span>${s.shared ? '<span class="sk-tag share" title="Readable by the people you share a client ID with, and at /s">Shared</span>' : ""}${draft.always.includes(s.id) ? '<span class="sk-tag on">Always-on</span>' : ""}`;
+const skillTags = (s) => `<span class="sk-tag">#${esc(useEn(s.use || "Other"))}</span>${s.shared ? '<span class="sk-tag share" title="Public">Shared</span>' : ""}${draft.always.includes(s.id) ? '<span class="sk-tag on">Always-on</span>' : ""}`;
 function skillDetail(s) {
   const inst = instOf(s);
   return `<p style="display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px">${skillTags(s)}</p>`
-    + `<p class="hint" style="margin:0 0 10px">${s.shared ? "Shared: people you give a client ID to can read this skill, and it is on the public /s page." : "Private: only you and your own AIs can read this skill."}</p>`
-    + (inst ? `<div class="inst-head"><p class="hint" style="margin:0">${inst.auto ? "Installed automatically if missing" : "Command only; installs after asking"}</p>${autoSwitch(s.keyword, inst)}</div><code class="cmd">${esc(inst.install)}</code>
+    + `<p class="hint" style="margin:0 0 10px">${s.shared ? "Shared: anyone connected to this MCP can read this skill." : "Private: only you and your own AIs can read this skill."}</p>`
+    + (inst ? `<div class="inst-head"><p class="hint" style="margin:0">${inst.auto ? "Installed automatically if missing" : "Command only; installs after asking"}</p></div><code class="cmd">${esc(inst.install)}</code>
         <div class="install-row" style="margin:8px 0 10px"><button class="go-copy" data-copy-install="${esc(inst.install)}">Copy install command</button>${inst.setupNote ? `<span class="hint">${esc(inst.setupNote)}</span>` : ""}</div>` : "")
     + skillRow(s)
-    + `<p class="hint" style="margin:12px 0 0">Click the name above to read the full SKILL.md.${inst ? " This skill uses software on your computer: switch on = install automatically when missing; off = give the command only and install after asking." : ""}</p>`
-    + `<div class="save-bar sk-save"><button class="go" data-sk-save${pending.size ? "" : " disabled"}>Save</button><span class="msg">${pending.size ? "Unsaved changes" : "No unsaved changes"}</span></div>`;
+    + `<p class="hint" style="margin:12px 0 0">Click the name above to read the full SKILL.md.</p>`;
 }
 function skillMini(s) {
   const inst = instOf(s), use = s.use || "Other";
   const q = [s.label, s.keyword, use, useEn(use), s.id, s.name, s.what, s.description, s.tag, whenOf(s.id), s.shared ? "shared" : ""].filter(Boolean).join(" ").toLowerCase();
   return `<div class="card bento-card${skillOpen === s.id ? " on" : ""}" data-sk-open="${esc(s.id)}" data-use="${esc(use)}" data-q="${esc(q)}" tabindex="0" role="button" aria-label="${esc(s.name)}">`
-    + `<div class="bento-head"><h2>${esc(s.name)}</h2>${inst ? autoSwitch(s.keyword, inst) : ""}</div>`
+    + `<div class="bento-head"><h2>${esc(s.name)}</h2></div>`
     + `<p class="what">${whenOf(s.id) ? `Use: ${esc(whenOf(s.id))}` : esc(s.what || s.description || "")}</p>`
     + `<div class="foot">${skillTags(s)}</div></div>`;
 }
@@ -615,47 +585,28 @@ function closeSkill() {
   if (was && $("#sk-drawer").contains(document.activeElement)) { document.activeElement.blur(); if (skillOpener?.isConnected) skillOpener.focus(); }
 }
 function renderSkillCards() {
-  markDirty();
   const useOf = (s) => s.use || "Other";
   const useNames = [...new Set([...SKILL_USES, ...skillList.map(useOf)])].filter((u) => skillList.some((s) => useOf(s) === u));
   const sorted = useNames.flatMap((u) => skillList.filter((s) => useOf(s) === u)).filter((s) => draft.always.includes(s.id) === (skillPage === "passive"));
   if (skillFilter !== "all" && !sorted.some((s) => useOf(s) === skillFilter)) skillFilter = "all";
   const pills = [["all", "All", sorted.length], ...useNames.map((u) => [u, "#" + useEn(u), sorted.filter((s) => useOf(s) === u).length]).filter(([, , n]) => n)]
     .map(([v, l, n]) => `<button data-skfilter="${esc(v)}"${v === skillFilter ? ' class="on"' : ""}>${esc(l)}<small>${n}</small></button>`).join("");
-  const bento = !sorted.length ? `<p class="hint">${skillPage === "passive" ? "No always-on skills right now. Open a skill in Active skills to make it always-on." : "No skills yet."}</p>` : `<div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">${pills}</div><input type="search" id="sk-q" placeholder="Search name, summary, when-to-use" aria-label="Search skills" value="${esc(skillQuery)}"></div>`
+  const bento = !sorted.length ? (skillPage === "passive" ? "" : `<p class="hint">No skills yet.</p>`) : `<div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">${pills}</div><input type="search" id="sk-q" placeholder="Search name, summary, when-to-use" aria-label="Search skills" value="${esc(skillQuery)}"></div>`
     + `<div class="bento">${sorted.map(skillMini).join("")}</div><p class="hint" id="sk-none" hidden>No matching skill.</p>`;
-  const rules = `<div class="card"><h2>Custom rules</h2><p class="hint">General rules for any connected AI (edit skills/RULES.md).</p><ol style="margin:0;padding-left:20px">${authorRules.map((r) => `<li>${esc(r)}</li>`).join("") || '<li class="hint">No rules yet (skills/RULES.md)</li>'}</ol>${skillLink("rules")}</div>`;
+  const rules = `<div class="card"><h2>Rule</h2><p class="hint">General rules for any connected AI.</p><ol style="margin:0;padding-left:20px">${authorRules.map((r) => `<li>${esc(r)}</li>`).join("") || '<li class="hint">No rules yet (skills/RULES.md)</li>'}</ol>${skillLink("rules")}</div>`;
   const hint = skillPage === "passive"
-    ? "Always-on skills are loaded by the AI at the start of every conversation, together with the custom rules below. Open a card for details; removing Always-on moves it to Active skills."
-    : "Active skills are loaded by the AI only when a task fits its when-to-use line. Open a card for details to edit that line or make it always-on, then press Save. Shared means other people can read it.";
-  markDirty();
+    ? "Every connected AI loads these rules at the start of each conversation."
+    : "Active skills are loaded by the AI only when a task fits its when-to-use line. Open a card for details. This page is read-only.";
   $("#skills").innerHTML = `<p class="hint" style="margin:0 0 10px">${hint}</p>${skillPage === "passive" ? rules : ""}${bento}`;
   applySkillFilter(); if (skillOpen) renderSkillDrawer();
 }
 const skillBoxes = [$("#skills"), $("#sk-dbody")];
-for (const box of skillBoxes) box.addEventListener("change", (e) => {
-  const k = e.target.dataset.auto; if (!k) return;
-  const auto = e.target.checked;
-  const getAuto = () => Boolean(skillList.find((s) => s.keyword === k && s.install)?.auto);
-  const setAuto = (v) => { for (const s of skillList) if (s.keyword === k && s.install) s.auto = v; renderSkillCards(); };
-  const job = track(`auto:${k}`, `Auto-install ${k}`, getAuto, setAuto,
-    () => api("/api/autoinstall", { method: "PUT", body: JSON.stringify({ keyword: k, auto: getAuto() }) }));
-  setAuto(auto);
-  if (job.base === auto) dropPending(`auto:${k}`);
-});
 const skillClick = async (e) => {
   const t = e.target;
-  if (t.closest(".bento-card .switch")) { e.stopPropagation(); return; }
   if (t.dataset.skfilter || t.parentElement?.dataset.skfilter) { skillFilter = t.dataset.skfilter || t.parentElement.dataset.skfilter; applySkillFilter(); return; }
-  if (t.closest("[data-sk-save]")) { if (pending.size) $("#pend-save").click(); return; }
   const mini = t.closest("[data-sk-open]");
   if (mini) { openSkill(mini.dataset.skOpen); return; }
   if (t.dataset.copyInstall) return copyFlash(t, t.dataset.copyInstall, { done: "Copied ✓ (paste into a terminal)", cls: "done" });
-  if (t.dataset.always) {
-    const id = t.dataset.always;
-    draft.always = draft.always.includes(id) ? draft.always.filter((x) => x !== id) : [...draft.always, id];
-    renderSkillCards(); return;
-  }
   if (t.closest("input, select, textarea, .card-when, summary")) return;
   const card = t.closest("[data-skill]"); if (!card) return;
   closeSkill();
@@ -666,8 +617,6 @@ for (const box of skillBoxes) {
   box.onclick = skillClick;
   box.addEventListener("input", (e) => {
     if (e.target.id === "sk-q") { skillQuery = e.target.value; applySkillFilter(); return; }
-    const id = e.target.dataset.when; if (id == null) return;
-    draft.when[id] = e.target.value.replace(/[\r\n]+/g, " "); markDirty();
   });
 }
 $("#skills").addEventListener("keydown", (e) => {
