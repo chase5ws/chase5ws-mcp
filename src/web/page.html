@@ -35,14 +35,7 @@
   header .meta a.sha:hover { color: var(--ink); }
   nav { display: flex; flex-wrap: wrap; gap: clamp(0px, .4vw, 4px); min-width: 0; max-width: 100%; }
   nav button { background: none; border: 0; padding: clamp(4px, .6vw, 6px) clamp(6px, 1.1vw, 12px); border-radius: 8px; color: var(--muted); font: inherit; font-size: clamp(13px, 1.3vw, 15px); cursor: pointer; white-space: nowrap; flex: none; }
-  .menu-btn { display: none; margin-left: 6px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
-  @media (max-width: 640px) {
-    .menu-btn { display: inline-block; flex: none; }
-    header nav { display: none; }
-    header.open { flex-wrap: wrap; }
-    header.open nav { display: flex; flex-direction: column; flex-basis: 100%; order: 10; gap: 2px; }
-    header nav button { text-align: left; font-size: 15px; padding: 10px 12px; }
-  }
+  @media (max-width: 640px) { header nav { flex-basis: 100%; } header nav button { padding: 8px 7px; } }
   nav button.on { background: none; color: var(--accent); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); border-radius: 0; }
   header .meta a { color: inherit; }
   main { width: 100%; max-width: 900px; margin: 0 auto; padding: clamp(12px, 1.8vw, 20px) clamp(10px, 2vw, 16px) 60px; }
@@ -204,6 +197,7 @@
   <div class="brand"><h1>TrainedByChase</h1><span class="meta" id="meta"></span></div>
   <nav id="main-nav">
     <button data-tab="active" class="on">Active skills</button>
+    <button data-tab="benchmark">Benchmark</button>
     <button data-tab="rule">Rule</button>
     <button data-tab="connect">Connect MCP</button>
   </nav>
@@ -268,10 +262,11 @@ const PAGES = {
   active: () => {
     const uses = ["All", ...new Set(data.skills.map(useOf))];
     const count = (u) => (u === "All" ? data.skills.length : data.skills.filter((s) => useOf(s) === u).length);
-    return `${benchBlock()}<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
+    return `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
       + uses.map((u) => `<button data-use="${esc(u)}" class="${u === filter ? "on" : ""}">${u === "All" ? "" : "#"}${esc(u)}<small>${count(u)}</small></button>`).join("")
       + `</div><input type="search" id="q" value="${esc(query)}" placeholder="Search name, summary, when-to-use" aria-label="Search skills"></div><div class="bento" id="cards">${cards()}</div>`;
   },
+  benchmark: () => benchBlock() || `<p class="hint">No results yet.</p>`,
   rule: () => `<p class="hint">Every connected AI loads these rules at the start of each conversation.</p><div class="card"><h2>Rule</h2><ol style="margin:0;padding-left:20px">${data.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>`,
   connect: () => `<div class="card connect"><h2>Connect MCP</h2><p class="hint">Add this URL to any MCP-capable AI and it gets the skills, each skill's when-to-use line and the rules. No account, no password, read-only.</p>${copyBox(data.url)}`
     + `<h2>Claude Code</h2>${copyBox(`claude mcp add --transport http mcp-chase5ws ${data.url}`)}`

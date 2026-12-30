@@ -37,11 +37,11 @@ test("a skill loads, and a path outside the skills is refused", async () => {
   assert.ok(bad.body.error || bad.body.result.isError || !bad.body.result.content[0].text.includes('"dependencies"'));
 });
 
-test("the page is open and holds skills, Rule and Connect MCP only", async () => {
+test("the page is open and holds skills, Benchmark, Rule and Connect MCP only", async () => {
   const page = await fetch(base + "/", { headers: { accept: "text/html" } });
   const html = await page.text();
   assert.equal(page.status, 200);
-  for (const tab of ["active", "rule", "connect"]) assert.ok(html.includes(`data-tab="${tab}"`));
+  for (const tab of ["active", "benchmark", "rule", "connect"]) assert.ok(html.includes(`data-tab="${tab}"`));
   assert.doesNotMatch(html, /2FA|Sign in|Sign out|Revoke|type="password"/);
   const site = await (await fetch(base + "/api/site")).json();
   assert.equal(site.url, base);
@@ -70,7 +70,7 @@ test("one address is slowed down after too many requests", async () => {
   assert.equal(codes.at(-1), 429);
 });
 
-test("the home page compares at most the newest three versions with real results", async () => {
+test("the Benchmark tab compares at most the newest three versions with real results", async () => {
   const { bench, versions, current } = await (await fetch(`${base}/api/site`)).json();
   assert.ok(bench.ais.length > 0);
   for (const a of bench.ais) {
