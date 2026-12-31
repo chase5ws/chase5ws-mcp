@@ -187,6 +187,7 @@
   .bench table { margin: 6px 0 12px; font-variant-numeric: tabular-nums; } .bench th { text-align: right; font-size: 13px; padding: 4px 6px; } .bench th:first-child, .bench td:first-child { text-align: left; } .bench td { text-align: right; }
   .bench summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 6px 0; } .bench ul { margin: 4px 0 10px; padding-left: 20px; }
   @media (max-width: 640px) { .bench-row { grid-template-columns: 1fr; } }
+  .compare { margin-bottom: 20px; } .compare h2 { font-size: 18px; } .compare table { font-variant-numeric: tabular-nums; margin-bottom: 10px; } .compare th, .compare td { text-align: right; padding: 6px; white-space: nowrap; } .compare th { font-size: 13px; color: var(--muted); } .compare th:first-child, .compare td:first-child { text-align: left; white-space: normal; width: 100%; } .compare .all td { font-weight: 700; font-size: 16px; } .compare .up { color: var(--ok); font-weight: 700; } .compare .down { color: var(--bad); font-weight: 700; } .compare p.hint:last-child { margin: 0; }
   .connect ol { padding-left: 20px; } .connect .copy { margin: 6px 0 12px; } .connect .copy input { flex: 1; min-width: 0; padding: 8px 10px; }
 </style>
 </head>
@@ -258,11 +259,27 @@ const benchBlock = () => {
     + `Programs do the grading; Claude Sonnet grades gaps and quality without knowing the version, and ${esc(a.reader)} reads the handoff notes. Qwen4 35B, a small local model, took only the quality tasks and gained nothing: 49 plain, 48 with v4, 46 with v6. Left out, because every version and the plain AI got nearly full marks: contest programming, and finishing all wishes from a long chat.</p></section>`;
 };
 
+const COMPARED = [["smart", "Overall"], ["ask", "Names what is missing"], ["public", "Unfamiliar public tests"], ["follow", "Keeps strict limits"], ["honest", "Admits what it does not know"], ["handoff", "Handoff"], ["sa", "Systems analysis"], ["quality", "Professional quality"], ["architecture", "Architecture"], ["thinking", "Design reasoning"], ["oop", "Object-oriented design"], ["security", "Security"]];
+const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
+const compareBlock = () => {
+  const a = data.bench?.ais[0], plain = a?.scores.find((s) => !s.version), now = a?.scores.at(-1);
+  if (!plain || !now?.version) return "";
+  const [low, high] = a.ranges[0];
+  const line = ([key, name]) => {
+    const gap = now[key] - plain[key];
+    return `<tr class="${key === "smart" ? "all" : ""}"><td>${name}</td><td>${plain[key]}</td><td>${now[key]}</td><td class="${gap > 0 ? "up" : gap < 0 ? "down" : ""}">${signed(gap)}</td></tr>`;
+  };
+  return `<section class="card compare" aria-label="With and without this MCP"><h2>With and without this MCP</h2>`
+    + `<p class="hint">${esc(AI_NAMES[a.ai] || a.ai)} (${esc(a.model)}) took the same ${a.tasks} tasks both ways. 100 is a perfect score.</p>`
+    + `<table><thead><tr><th>Test</th><th>No MCP</th><th>v${now.version}</th><th>Change</th></tr></thead><tbody>${COMPARED.map(line).join("")}</tbody></table>`
+    + `<p class="hint">Overall gain with 95% confidence: ${signed(low)} to ${signed(high)}. The last six rows come from 20 tasks written by the author, so a few points there can be chance. <a href="#benchmark">How it was tested</a></p></section>`;
+};
+
 const PAGES = {
   active: () => {
     const uses = ["All", ...new Set(data.skills.map(useOf))];
     const count = (u) => (u === "All" ? data.skills.length : data.skills.filter((s) => useOf(s) === u).length);
-    return `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
+    return compareBlock() + `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
       + uses.map((u) => `<button data-use="${esc(u)}" class="${u === filter ? "on" : ""}">${u === "All" ? "" : "#"}${esc(u)}<small>${count(u)}</small></button>`).join("")
       + `</div><input type="search" id="q" value="${esc(query)}" placeholder="Search name, summary, when-to-use" aria-label="Search skills"></div><div class="bento" id="cards">${cards()}</div>`;
   },

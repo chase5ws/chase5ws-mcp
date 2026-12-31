@@ -70,6 +70,19 @@ test("one address is slowed down after too many requests", async () => {
   assert.equal(codes.at(-1), 429);
 });
 
+test("the first page shows the score with and without this MCP, losses included", async () => {
+  const html = await (await fetch(base)).text();
+  const { bench } = await (await fetch(`${base}/api/site`)).json();
+  const keys = [.../const COMPARED = (\[.*\]);/.exec(html)[1].matchAll(/\["([a-z]+)", /g)].map((m) => m[1]);
+  assert.deepEqual(keys, ["smart", "ask", "public", "follow", "honest", "handoff", "sa", "quality", "architecture", "thinking", "oop", "security"]);
+  const [claude] = bench.ais;
+  assert.equal(claude.ai, "claude");
+  assert.equal(claude.scores[0].version, 0);
+  assert.equal(claude.ranges[0].length, 2);
+  for (const s of [claude.scores[0], claude.scores.at(-1)]) for (const k of keys) assert.ok(Number.isFinite(s[k]), k);
+  assert.ok(html.includes("return compareBlock() + "));
+});
+
 test("the Benchmark tab compares at most the newest three versions with real results", async () => {
   const { bench, versions, current } = await (await fetch(`${base}/api/site`)).json();
   assert.ok(bench.ais.length > 0);
