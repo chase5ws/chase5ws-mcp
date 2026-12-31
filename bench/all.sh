@@ -20,12 +20,26 @@ RATE_LIMIT=100000 PORT=${BENCH_PORT:-8199} HOST=127.0.0.1 node "$here/../src/web
 server=$!
 trap 'kill $server' EXIT
 sleep 1
-jobs=()
-for ai in $ais; do
-  { node "$here/run.mjs" $ai 0,$versions "$src/exam.json" "$work/runs" 1; } >"$work/$ai.log" 2>&1 &
-  jobs+=($!)
-done
-wait $jobs
-node "$here/judge.mjs" "$src/exam.json" "$work/runs"
-node "$here/read.mjs" "$src/exam.json" "$work/runs"
+stage() {
+  local jobs=() ai
+  for ai in $ais; do
+    { node "$here/run.mjs" $ai $2 "$1" "$3" 1; } >>"$work/$ai.log" 2>&1 &
+    jobs+=($!)
+  done
+  wait $jobs
+  node "$here/judge.mjs" "$1" "$3"
+  node "$here/read.mjs" "$1" "$3"
+}
+newest=(${(s:,:)versions})
+if [[ "${BENCH_FULL:-0}" != 1 ]] && (( ${#newest} > 1 )); then
+  node "$here/gate.mjs" pick "$src/exam.json" "$src/small.json"
+  stage "$src/small.json" "$newest[-2],$newest[-1]" "$work/small"
+  passed=0
+  node "$here/gate.mjs" check "$work/small" $newest[-2] $newest[-1] "$src/small.json" || passed=$?
+  if (( passed )); then
+    print "full exam not started; to run it anyway: BENCH_FULL=1"
+    exit $(( passed == 1 ? 0 : passed ))
+  fi
+fi
+stage "$src/exam.json" 0,$versions "$work/runs"
 node "$here/report.mjs" "$work/runs" "$here/results.json"

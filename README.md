@@ -94,6 +94,6 @@ flowchart LR
 
 ## 版本評測 / Version benchmark
 
-網站的 Benchmark 分頁（`/#benchmark`）比較不接 MCP 的原生 AI 和最新三個版本；新版要在沒看過的題目上贏過舊版（95% 範圍都大於 0）才上線，沒贏的編號跳過。重跑並更新這一頁：`BENCH_EXAM=<新的字> bench/all.sh <工作資料夾>`，跑完提交 `bench/results.json`；出新版時在 `bench/changes.json` 補一筆改了什麼。題目來自 ClarifyCodeBench、IFBench、ArcticQA，交接（`bench/work.py`）與品質（`bench/quality.json`）是自己出的題。
+網站的 Benchmark 分頁（`/#benchmark`）比較不接 MCP 的原生 AI 和最新三個版本；新版要在沒看過的題目上贏過舊版（95% 範圍都大於 0）才上線，沒贏的編號跳過。重跑並更新這一頁：`BENCH_EXAM=<新的字> bench/all.sh <工作資料夾>`，先用約五分之一的題目比最新兩版，新版有進步才跑完整套（小測結果不計入正式成績）；要直接跑完整套加 `BENCH_FULL=1`。跑完提交 `bench/results.json`；出新版時在 `bench/changes.json` 補一筆改了什麼。題目來自 ClarifyCodeBench、IFBench、ArcticQA，交接（`bench/work.py`）與品質（`bench/quality.json`）是自己出的題。
 
-The Benchmark tab (`/#benchmark`) compares the plain AI and the newest three versions; a new version goes live only if it beats the old one on unseen tasks, and failed numbers are skipped. Run `BENCH_EXAM=<new word> bench/all.sh <work folder>` and commit `bench/results.json`; for a new version add its changes to `bench/changes.json`.
+The Benchmark tab (`/#benchmark`) compares the plain AI and the newest three versions; a new version goes live only if it beats the old one on unseen tasks, and failed numbers are skipped. Run `BENCH_EXAM=<new word> bench/all.sh <work folder>`: it first compares the newest two versions on about a fifth of the tasks and runs the full exam only if the new one scores higher (the small test does not count in the results; `BENCH_FULL=1` skips it). Then commit `bench/results.json`; for a new version add its changes to `bench/changes.json`.
