@@ -112,4 +112,5 @@ test("the Benchmark tab compares the best three tested versions with real result
     assert.ok(a.scores.every((s) => s.smart < 100));
   }
   assert.ok(bench.changes.some((c) => c.version === current && c.items.length));
+  for (const c of bench.changes) for (const key of ["why", "cost", "result"]) assert.ok(c[key]?.length > 20, `v${c.version} ${key}`);
 });

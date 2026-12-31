@@ -1,7 +1,69 @@
 [
-  { "version": 2, "items": ["Small tasks are done directly, without loading a skill first."] },
-  { "version": 3, "items": ["Long chats are summarised before they get too big.", "Better instructions for AI agents that work in a loop.", "Only the files the task names are changed."] },
-  { "version": 4, "items": ["Before large or unclear work, the AI says in its own words what you want and waits for your yes.", "Start a message with chase5ws to ask for that step on any task.", "The AI must run the real thing and show the evidence before it says done.", "Code is written without comments."] },
-  { "version": 6, "items": ["Says what your request leaves open, and which choice it made, instead of guessing silently.", "Checks countable limits with a program before it answers.", "Writes handoffs as short facts: what is true now, why it changed, what failed, what comes next.", "Still asks first before large or unclear work."] },
-  { "version": 8, "items": ["Ten new skills: agree a spec, plan, test first, find a root cause, review code, secure code, architecture, systems analysis, prove it is done, write a skill.", "Systems analysis and object-oriented design are rewritten from fresh research, with all 23 classic design patterns.", "Every skill is now in complete English and says when not to use it.", "The text sent on connecting is short enough for apps that cut it off, and the most important part comes first."] }
+  {
+    "version": 2,
+    "items": [
+      "Small tasks are done directly, without loading a skill first."
+    ],
+    "why": "Version 1 made the AI load a skill as the first step of every task, even when it could answer directly. For a small task that extra call only costs time and tokens.",
+    "cost": "Small tasks get a few general lines instead of a full skill, so they miss its details.",
+    "result": "This route is still used today. The step from v1 to v2 was not scored."
+  },
+  {
+    "version": 3,
+    "items": [
+      "Long chats are summarised before they get too big.",
+      "Better instructions for AI agents that work in a loop.",
+      "Only the files the task names are changed."
+    ],
+    "why": "Handoffs lost numbers and decisions, and a fix in one file could spill into others. The rules now list what a handoff must hold and tell the AI to name the same bug elsewhere, not edit it.",
+    "cost": "The always-on text grew by about a fifth. The AI also leaves a related bug for you to decide on.",
+    "result": "It kept strict limits better than no MCP (7.2 against 6.5), but handoffs did not improve (8.3 against 8.5). Version 6 had to solve that."
+  },
+  {
+    "version": 4,
+    "items": [
+      "Before large or unclear work, the AI says in its own words what you want and waits for your yes.",
+      "Start a message with chase5ws to ask for that step on any task.",
+      "The AI must run the real thing and show the evidence before it says done.",
+      "Code is written without comments."
+    ],
+    "why": "Work built on a wrong guess costs more than one question. So the AI repeats the goal in its own words and waits for a yes.",
+    "cost": "One more round of messages before large work. Code without comments needs clear names, and explanations move to the answer.",
+    "result": "It asked first on 88% of large, unclear tasks; version 3 did on 19%. Comments fell from 3.6 per answer to 0. The public tasks did not improve (48 against 50 of 100, within chance), so it was released for safer teamwork, not for a higher score."
+  },
+  {
+    "version": 6,
+    "items": [
+      "Says what your request leaves open, and which choice it made, instead of guessing silently.",
+      "Checks countable limits with a program before it answers.",
+      "Writes handoffs as short facts: what is true now, why it changed, what failed, what comes next.",
+      "Still asks first before large or unclear work."
+    ],
+    "why": "Tests showed that the plain AI rarely says what a request leaves open. A visible assumption takes seconds to correct; a hidden one shows up after the work is done. Limits are checked by a program because counting by eye goes wrong.",
+    "cost": "Answers can start with a few \"Not stated\" lines, and checking takes an extra step. The text sent on connecting also grew past what some apps read.",
+    "result": "The first version that clearly beat no MCP: missing details named 3.7 against 2.1, strict limits 7.2 against 6.5, handoff 9.1 against 8.5. On short, vague requests from real people it did not help (4.8 against 4.9)."
+  },
+  {
+    "version": 7,
+    "released": false,
+    "items": [
+      "Shorter text on connecting, and clearer routes to the skills."
+    ],
+    "why": "Some apps cut off the long text of version 6. This trial sent under 2,000 characters and made the skill routes clearer.",
+    "cost": "Much less guidance is always present; the AI has to fetch the rest when it needs it.",
+    "result": "Skills were loaded on all 20 quality tasks instead of 13, but the scores did not rise. Loading a skill is not the same as a better answer. It did not beat version 6, so it was not released. The short text was kept for version 8."
+  },
+  {
+    "version": 8,
+    "items": [
+      "Thinks ahead on short, vague requests, and gives a full first version instead of only questions.",
+      "Ten new skills: agree a spec, plan, test first, find a root cause, review code, secure code, architecture, systems analysis, prove it is done, write a skill.",
+      "Systems analysis and object-oriented design are rewritten from fresh research, with all 23 classic design patterns.",
+      "Every skill is now in complete English and says when not to use it.",
+      "The text sent on connecting is short enough for apps that cut it off, and the most important part comes first."
+    ],
+    "why": "Real people write short, vague requests, and version 6 answered only the literal words. The AI now thinks about what the person will need next, and gives a full first version of a script or document. Larger skills cover the work in more depth.",
+    "cost": "More skills make it harder to pick the right one: systems analysis tasks still often load the spec skill. Answers are about a fifth longer than with version 6, and it scored lower on design reasoning (6.9 against 8.1).",
+    "result": "Best on short, vague requests (5.1; version 6 has 4.8), but the lead can still be chance and the older tasks are level. So it is a preview, and version 6 stays the current one."
+  }
 ]

@@ -187,6 +187,12 @@
   .bench .compare th, .bench .compare td { white-space: nowrap; } .bench .compare td:first-child { white-space: normal; width: 100%; } .compare .up { color: var(--ok); font-weight: 700; } .compare .down { color: var(--bad); font-weight: 700; }
   .traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0 16px; }
   .trait { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .trait.now { border: 2px solid var(--accent); padding: 13px; }
+.reasons { display: grid; grid-template-columns: 6.5rem 1fr; gap: 6px 14px; margin: 10px 0 20px; }
+.reasons dt { font-weight: 600; }
+.reasons dd { margin: 0; }
+.bench h4 { margin: 18px 0 6px; font-size: 1rem; }
+.bench h4 span { font-weight: 400; opacity: .7; font-size: .85em; }
+@media (max-width: 560px) { .reasons { grid-template-columns: 1fr; gap: 2px; } .reasons dd { margin-bottom: 8px; } }
   .trait h3, .bench .trait h3 { margin: 0 0 8px; font-size: 20px; } .trait h3 span { font-size: 12.5px; color: var(--accent); } .trait p { margin: 0; } .trait p.weak { margin-top: 12px; }
   .trait ul, .bench .trait ul { list-style: none; margin: 4px 0 0; padding: 0; } .trait li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; } .trait li b { font-variant-numeric: tabular-nums; }
   .connect ol { padding-left: 20px; } .connect .copy { margin: 6px 0 12px; } .connect .copy input { flex: 1; min-width: 0; padding: 8px 10px; }
@@ -257,6 +263,8 @@ const scoreTable = (a) => {
   return `<table class="compare"><thead><tr><th>Test</th>${shown.map((s) => `<th>${armName(s.version)}</th>`).join("")}</tr></thead><tbody>${TESTS.map(line).join("")}</tbody></table>`
     + `<p class="hint">Green is above no MCP, red is below. In the last five rows one check moves a score by 0.3, so small gaps there can be chance.</p>`;
 };
+const REASONS = [["why", "Why"], ["cost", "Trade-off"], ["result", "Result"]];
+const changeNote = (c) => `<ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><dl class="reasons">${REASONS.map(([key, name]) => `<dt>${name}</dt><dd>${esc(c[key])}</dd>`).join("")}</dl>`;
 const benchBlock = () => {
   const b = data.bench;
   if (!b?.ais.length) return "";
@@ -267,9 +275,9 @@ const benchBlock = () => {
     + `<p class="hint">Every AI took the same tasks: once without this MCP, and once with each version. Scores are out of 10.</p>`
     + `<div class="sk-pills" role="toolbar" aria-label="AI">${b.ais.map((x) => `<button data-bench="${esc(x.ai)}" aria-pressed="${x === a}" class="${x === a ? "on" : ""}">${esc(AI_NAMES[x.ai] || x.ai)}</button>`).join("")}</div>`
     + traitCards(a) + scoreTable(a)
-    + `<h3>What is new in v${change.version}</h3><ul>${change.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+    + `<h3>What is new in v${change.version}</h3>${changeNote(change)}`
     + `<details><summary>Chart for each test</summary>${TESTS.map(row).join("")}</details>`
-    + `<details><summary>Earlier versions</summary>${b.changes.filter((c) => c.version < change.version).reverse().map((c) => `<b>v${c.version}</b><ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details>`
+    + `<details><summary>Earlier versions: what changed and why</summary>${b.changes.filter((c) => c.version < change.version).reverse().map((c) => `<h4>v${c.version}${c.released === false ? " <span>not released</span>" : ""}</h4>${changeNote(c)}`).join("")}</details>`
     + `<h3>How it was tested</h3><table class="models"><tr><th>AI</th><th>Model</th><th>Thinking</th><th>Tasks</th></tr>${b.ais.map((x) => `<tr><td>${esc(AI_NAMES[x.ai] || x.ai)}</td><td>${esc(x.model)}</td><td>${esc(x.thinking)}</td><td>${x.tasks} × ${x.scores.length}</td></tr>`).join("")}</table>`
     + `<p class="hint">${esc(b.day)}. The new version was written on other tasks and saw these only in the final exam. "Best at" means the top score among the versions shown and above no MCP; ties count for both. `
     + `The three versions with the best average of the older tasks are shown; the page picks them again when new results arrive. Short, vague requests: 60 first messages from <a href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat</a>, two runs each. ${esc(b.humanNote || "")} "–" means not tested. Public tasks: <a href="https://github.com/fangz-cs/ClarifyCodeBench">ClarifyCodeBench</a>, <a href="https://github.com/allenai/IFBench">IFBench</a>, <a href="https://github.com/BenWilcox8/arctic-qa">ArcticQA</a>. Handoff tasks come from our own program. The quality tasks and checks were written by the author of these rules; one check there moves a score by 0.3, so small gaps can be chance. `
