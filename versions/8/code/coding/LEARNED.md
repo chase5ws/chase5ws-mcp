@@ -1,0 +1,15 @@
+# Lessons learned: coding
+
+- CI and GitHub Actions (run the tests on every pull request): pin actions to a commit, give the least `permissions`, and never put untrusted input in `run:`. Check these three again after writing the workflow.
+- Logging: before guessing at a bug in a running service, add structured logs (one JSON line per event: time, level, request id, message). Then look for the root cause.
+- Batch file operations for users (rename, move, delete): preview by default, `--apply` to act, one unique log per run (microsecond timestamp, exclusive create), and `--undo`. Rename in two steps through temporary names (case-insensitive APFS, swapped names), skip files already in the target format, never overwrite an existing name, and flag guessed values (file mtime when there is no EXIF date). Test preview, apply, rerun, undo, and two runs in the same second (trial on 2026-12-18: a shared log name lost the first undo).
+- Small automations for non-programmers (Google Apps Script, a LINE push, a nightly job; trial on 2026-12-18): skip the clone and brew steps. Keep the logic in pure functions and test them with `node --test` plus `vm`, because there is no Apps Script runner. Keep tokens in Script Properties. Deliver the script, its manifest (time zone) and a step-by-step guide in the user's language, and say which steps need the user's own login. LINE Notify ended on 2025-03-31: use the Messaging API push, and check the current free message quota on the official pricing page before quoting it.
+- LINE push setup (checked on 2026-12-19 in "Get started with the Messaging API" on developers.line.biz): create a LINE Official Account first, then enable the Messaging API in LINE Official Account Manager. That creates the channel, which is then configured in the LINE Developers Console. Older guides that start in the Console are out of date.
+- Scrapers that filter for a user (review of a PTT rental alert on 2026-12-19: 6/10):
+  - Read the site's robots.txt and terms first, limit the request rate, and do not collect personal data.
+  - An age-gated site needs its consent cookie (PTT: `over18=1`).
+  - When a list page parses to 0 items, exit non-zero and send the user a warning, never a quiet "0 found" every day.
+  - Chinese numbers, districts and refusals need their own patterns: load `references/zh-terms.md`.
+  - Tests include the false positives listed there, and one `run()` test with a mocked session and fixtures from real pages. Error messages keep the first 200 characters of an API response, so that quota errors differ from bad tokens.
+- Scheduling a local script: macOS launchd (or cron with Full Disk Access when the folder is under Documents or Desktop), and say that it skips runs while the Mac sleeps. Windows: Task Scheduler with the full path to the tool (`%USERPROFILE%\.local\bin\uv.exe`). Unknown system: give Mac and Windows steps, or offer GitHub Actions or Apps Script when the job needs no local files.
+- Outside users keep secrets in a local `.env` (gitignored), next to a `.env.example`.

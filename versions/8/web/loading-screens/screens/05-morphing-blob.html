@@ -1,0 +1,244 @@
+<!--
+  05-morphing-blob: morphing gradient droplet
+  Use: Creative generation, audio or image synthesis, or a brand welcome screen whose progress cannot be estimated exactly (about 2-8 seconds).
+  Colours (CSS variables): in :root, change --bg (paper ground), --card (card surface), --ink (main text), --muted (secondary text), --border (border), --accent (main colour), --accent-2 (second gradient colour).
+  Real progress (JS functions):
+    LoadingScreen.setProgress(0..100, label?)  // updates the static progress bar and the status text below
+    LoadingScreen.complete(label?)             // settles into a circle and shows completion
+    LoadingScreen.reset()                      // returns to the morphing droplet
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 Morphing Blob — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --accent-2: #06b6d4;
+      --track: #eae3d6;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 22px;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .stage {
+      width: 140px;
+      height: 140px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .blob-halo {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      background: radial-gradient(circle at 35% 35%, var(--accent-2), var(--accent));
+      opacity: 0.22;
+      border-radius: 56% 44% 62% 38% / 48% 58% 42% 52%;
+      animation: morph 6.5s ease-in-out infinite reverse;
+    }
+
+    .blob {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
+      border-radius: 60% 40% 52% 48% / 45% 60% 40% 55%;
+      box-shadow: inset -8px -10px 18px rgba(15, 23, 42, 0.16), 0 10px 24px rgba(37, 99, 235, 0.24);
+      animation: morph 4.8s ease-in-out infinite;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      transition: border-radius 0.35s ease, transform 0.35s ease;
+    }
+
+    .card[data-state="done"] .blob,
+    .card[data-state="done"] .blob-halo {
+      animation: none;
+      border-radius: 50%;
+    }
+
+    .title { margin: 0; font-size: 16px; font-weight: 700; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @keyframes morph {
+      0%, 100% {
+        border-radius: 60% 40% 52% 48% / 45% 60% 40% 55%;
+        transform: rotate(0deg) scale(1);
+      }
+      33% {
+        border-radius: 42% 58% 38% 62% / 58% 42% 58% 42%;
+        transform: rotate(6deg) scale(1.04);
+      }
+      66% {
+        border-radius: 52% 48% 64% 36% / 40% 55% 45% 60%;
+        transform: rotate(-5deg) scale(0.97);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blob, .blob-halo {
+        animation: none;
+        border-radius: 50%;
+        transform: none;
+      }
+      .bar-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-state="loading" aria-busy="true" aria-live="polite">
+    <div class="stage" aria-hidden="true">
+      <div class="blob-halo"></div>
+      <div class="blob" id="blobText">…</div>
+    </div>
+
+    <h1 class="title" id="titleText">Creating the visual style</h1>
+    <p class="sub" id="subText">Mixing colours and layout…</p>
+
+    <div
+      class="bar-wrap"
+      id="progressBar"
+      role="progressbar"
+      aria-label="Creation progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="50"
+    >
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+
+    <button type="button" class="btn" id="toggleBtn">Finish</button>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const blobText = document.getElementById("blobText");
+      const titleText = document.getElementById("titleText");
+      const subText = document.getElementById("subText");
+      const progressBar = document.getElementById("progressBar");
+      const barFill = document.getElementById("barFill");
+      const toggleBtn = document.getElementById("toggleBtn");
+      let done = false;
+
+      function setProgress(value, label) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        blobText.textContent = `${pct}%`;
+        barFill.style.width = `${pct}%`;
+        progressBar.setAttribute("aria-valuenow", String(pct));
+        if (label) titleText.textContent = label;
+        subText.textContent = `Progress ${pct}%`;
+        toggleBtn.textContent = "Finish";
+        if (pct >= 100) complete(label || "Style ready");
+      }
+
+      function complete(label = "Style ready") {
+        done = true;
+        card.dataset.state = "done";
+        card.setAttribute("aria-busy", "false");
+        blobText.textContent = "OK";
+        barFill.style.width = "100%";
+        progressBar.setAttribute("aria-valuenow", "100");
+        titleText.textContent = label;
+        subText.textContent = "The result is ready to preview";
+        toggleBtn.textContent = "Show the drop again";
+      }
+
+      function reset() {
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        blobText.textContent = "…";
+        barFill.style.width = "50%";
+        progressBar.setAttribute("aria-valuenow", "50");
+        titleText.textContent = "Creating the visual style";
+        subText.textContent = "Mixing colours and layout…";
+        toggleBtn.textContent = "Finish";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (done) reset();
+        else complete();
+      });
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

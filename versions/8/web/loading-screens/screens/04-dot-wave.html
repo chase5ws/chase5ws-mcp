@@ -1,0 +1,264 @@
+<!--
+  04-dot-wave: wave of five coloured dots in an AI chat reply
+  Use: A 1-3 second wait for a chat or AI reply, such as a chatbot thinking. Keeps the conversation in view.
+  Colours (CSS variables): in :root, change --bg (paper ground), --card (card surface), --ink (main text), --muted (secondary text), --border (border), --accent (user bubble), --dot-1..--dot-5 (the five dots).
+  Real progress (JS functions):
+    LoadingScreen.setProgress(0..100)   // optional: updates the thinking-stage hint
+    LoadingScreen.complete(replyText?)  // stops the wave and shows the AI reply
+    LoadingScreen.reset()               // returns to the wave of the AI typing
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04 Dot Wave — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --accent-ink: #ffffff;
+      --bubble-ai: #f3efe6;
+      --dot-1: #2563eb;
+      --dot-2: #0ea5e9;
+      --dot-3: #10b981;
+      --dot-4: #f59e0b;
+      --dot-5: #ef4444;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .chat-row.user {
+      justify-content: flex-end;
+    }
+
+    .user-bubble {
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 15px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      max-width: 80%;
+    }
+
+    .ai-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bubble-ai);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .ai-bubble {
+      background: var(--bubble-ai);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 16px 16px 16px 4px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 20px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: dotBounce 1.15s ease-in-out infinite;
+    }
+
+    .dot:nth-child(1) { background: var(--dot-1); animation-delay: 0s; }
+    .dot:nth-child(2) { background: var(--dot-2); animation-delay: 0.12s; }
+    .dot:nth-child(3) { background: var(--dot-3); animation-delay: 0.24s; }
+    .dot:nth-child(4) { background: var(--dot-4); animation-delay: 0.36s; }
+    .dot:nth-child(5) { background: var(--dot-5); animation-delay: 0.48s; }
+
+    .reduced-label {
+      display: none;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .reply-text {
+      display: none;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .card[data-state="done"] .dots,
+    .card[data-state="done"] .reduced-label { display: none; }
+    .card[data-state="done"] .reply-text { display: block; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @keyframes dotBounce {
+      0%, 60%, 100% { transform: translateY(0) scale(1); opacity: 0.72; }
+      30% { transform: translateY(-7px) scale(1.12); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot { animation: none; opacity: 0.9; }
+      .card[data-state="loading"] .reduced-label { display: inline; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-state="loading" aria-busy="true" aria-live="polite">
+    <div class="chat-row user">
+      <div class="user-bubble">Name my app?</div>
+    </div>
+
+    <div class="chat-row ai">
+      <div class="ai-avatar" aria-label="AI assistant avatar" role="img">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"></path>
+        </svg>
+      </div>
+      <div class="ai-bubble" role="status" id="aiBubble">
+        <div class="dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <span class="reduced-label" id="reducedLabel">AI is thinking…</span>
+        <p class="reply-text" id="replyText">Try <strong>KiteNote</strong>, <strong>Loomly</strong> or <strong>PaperPulse</strong>.</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="status" id="statusText">AI is writing a reply…</span>
+      <button type="button" class="btn" id="toggleBtn">Finish the reply</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const statusText = document.getElementById("statusText");
+      const reducedLabel = document.getElementById("reducedLabel");
+      const replyText = document.getElementById("replyText");
+      const toggleBtn = document.getElementById("toggleBtn");
+      let done = false;
+
+      function setProgress(value) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        statusText.textContent = `AI is writing a reply (${pct}%)`;
+        reducedLabel.textContent = `AI is thinking (${pct}%)`;
+        toggleBtn.textContent = "Finish the reply";
+        if (pct >= 100) complete();
+      }
+
+      function complete(text) {
+        done = true;
+        card.dataset.state = "done";
+        card.setAttribute("aria-busy", "false");
+        if (text) replyText.textContent = text;
+        statusText.textContent = "Reply complete";
+        toggleBtn.textContent = "Show the thinking wave again";
+      }
+
+      function reset() {
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        statusText.textContent = "AI is writing a reply…";
+        reducedLabel.textContent = "AI is thinking…";
+        toggleBtn.textContent = "Finish the reply";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (done) reset();
+        else complete();
+      });
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

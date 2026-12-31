@@ -1,0 +1,229 @@
+<!--
+  09-orbit: small balls on orbits
+  Use: Connecting several services, syncing data or querying across nodes when the wait is unknown. Has more depth than a single spinner and stays calm.
+  Colours (CSS variables): in :root, change --bg (paper ground), --card (card surface), --ink (main text), --muted (secondary text), --border (border), --accent (core and inner satellite), --sat-2 (middle orbit), --sat-3 (outer orbit).
+  Real progress (JS functions):
+    LoadingScreen.setProgress(0..100, label?)  // updates the progress bar and the status text
+    LoadingScreen.complete(label?)             // stops the orbits and shows that the sync is complete
+    LoadingScreen.reset()                      // returns to the orbiting state
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 Orbit — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --sat-2: #0ea5e9;
+      --sat-3: #10b981;
+      --track: #e6dfd2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px 20px;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .system {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: grid;
+      place-items: center;
+    }
+
+    .core {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.12);
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid var(--track);
+      animation: orbitSpin linear infinite;
+    }
+
+    .ring-1 { width: 64px; height: 64px; animation-duration: 2.2s; }
+    .ring-2 { width: 106px; height: 106px; animation-duration: 3.6s; animation-direction: reverse; }
+    .ring-3 { width: 146px; height: 146px; animation-duration: 5.4s; }
+
+    .planet {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+    }
+
+    .p1 { width: 10px; height: 10px; background: var(--accent); }
+    .p2 { width: 11px; height: 11px; background: var(--sat-2); top: auto; bottom: -5.5px; }
+    .p3 { width: 9px; height: 9px; background: var(--sat-3); }
+
+    .card[data-state="done"] .ring { animation-play-state: paused; }
+
+    .title { margin: 0; font-size: 16px; font-weight: 700; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 48%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring { animation: none; }
+      .bar-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" data-state="loading" aria-busy="true" aria-live="polite">
+    <div class="system" aria-hidden="true">
+      <div class="ring ring-3"><span class="planet p3"></span></div>
+      <div class="ring ring-2"><span class="planet p2"></span></div>
+      <div class="ring ring-1"><span class="planet p1"></span></div>
+      <div class="core"></div>
+    </div>
+
+    <h1 class="title" id="titleText">Connecting the nodes</h1>
+    <p class="sub" id="subText">Syncing the database, cache and sign-in service…</p>
+
+    <div
+      class="bar"
+      id="progressBar"
+      role="progressbar"
+      aria-label="Node sync progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="48"
+    >
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+
+    <button type="button" class="btn" id="toggleBtn">Finish the sync</button>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const titleText = document.getElementById("titleText");
+      const subText = document.getElementById("subText");
+      const progressBar = document.getElementById("progressBar");
+      const barFill = document.getElementById("barFill");
+      const toggleBtn = document.getElementById("toggleBtn");
+      let done = false;
+
+      function setProgress(value, label) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        barFill.style.width = `${pct}%`;
+        progressBar.setAttribute("aria-valuenow", String(pct));
+        if (label) titleText.textContent = label;
+        subText.textContent = `Synced ${pct}%`;
+        toggleBtn.textContent = "Finish the sync";
+        if (pct >= 100) complete(label || "All nodes are in sync");
+      }
+
+      function complete(label = "All nodes are in sync") {
+        done = true;
+        card.dataset.state = "done";
+        card.setAttribute("aria-busy", "false");
+        barFill.style.width = "100%";
+        progressBar.setAttribute("aria-valuenow", "100");
+        titleText.textContent = label;
+        subText.textContent = "All 3 services are ready";
+        toggleBtn.textContent = "Show the orbit again";
+      }
+
+      function reset() {
+        done = false;
+        card.dataset.state = "loading";
+        card.setAttribute("aria-busy", "true");
+        barFill.style.width = "48%";
+        progressBar.setAttribute("aria-valuenow", "48");
+        titleText.textContent = "Connecting the nodes";
+        subText.textContent = "Syncing the database, cache and sign-in service…";
+        toggleBtn.textContent = "Finish the sync";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (done) reset();
+        else complete();
+      });
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

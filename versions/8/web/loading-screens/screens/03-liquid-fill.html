@@ -1,0 +1,260 @@
+<!--
+  03-liquid-fill: rising liquid with surface waves
+  Use: Progress with a sense of occasion (3-10 seconds), such as packaging files, converting video or importing a model.
+  Colours (CSS variables): in :root, change --bg (paper ground), --card (card surface), --ink (main text), --muted (secondary text), --border (border), --accent (liquid), --accent-light (surface wave).
+  Real progress (JS functions):
+    LoadingScreen.setProgress(0..100, label?)  // sets the liquid level and the percentage
+    LoadingScreen.complete(label?)             // fills to 100% and sets aria-busy="false"
+    LoadingScreen.reset()                      // returns to zero and replays the demo
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 Liquid Fill — Loading Screen</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --accent-light: #60a5fa;
+      --vessel-bg: #f1ece2;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 24px 22px;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .vessel {
+      position: relative;
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      background: var(--vessel-bg);
+      border: 3px solid var(--border);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .liquid-level {
+      position: absolute;
+      inset: 0;
+      transform: translateY(100%);
+      transition: transform 0.25s ease-out;
+    }
+
+    .wave {
+      position: absolute;
+      left: -50%;
+      width: 200%;
+      height: 180%;
+      top: -12px;
+      background: var(--accent);
+    }
+
+    .wave-back {
+      top: -16px;
+      background: var(--accent-light);
+      opacity: 0.72;
+      border-radius: 42% 46% 40% 44%;
+      animation: waveSpin 4.4s linear infinite reverse;
+    }
+
+    .wave-front {
+      border-radius: 40% 44% 42% 45%;
+      animation: waveSpin 3.2s linear infinite;
+    }
+
+    .pct-pill {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 52px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.9);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 8px rgba(30, 36, 43, 0.08);
+    }
+
+    .title { margin: 0; font-size: 16px; font-weight: 700; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @keyframes waveSpin {
+      0% { transform: translateX(0) rotate(0deg); }
+      100% { transform: translateX(0) rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .liquid-level { transition: none; }
+      .wave-back, .wave-front {
+        animation: none;
+        border-radius: 0;
+        left: 0;
+        width: 100%;
+        top: 0;
+      }
+      .wave-back { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" aria-busy="true" aria-live="polite">
+    <div
+      class="vessel"
+      id="vessel"
+      role="progressbar"
+      aria-label="Liquid fill progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="liquid-level" id="liquidLevel" aria-hidden="true">
+        <div class="wave wave-back"></div>
+        <div class="wave wave-front"></div>
+      </div>
+      <span class="pct-pill" id="pctText">0%</span>
+    </div>
+
+    <h1 class="title" id="titleText">Packing files</h1>
+    <p class="sub" id="subText">Collecting files and building the archive…</p>
+    <button type="button" class="btn" id="replayBtn">Fill again</button>
+  </main>
+
+  <script>
+    (() => {
+      const card = document.getElementById("card");
+      const vessel = document.getElementById("vessel");
+      const liquidLevel = document.getElementById("liquidLevel");
+      const pctText = document.getElementById("pctText");
+      const titleText = document.getElementById("titleText");
+      const subText = document.getElementById("subText");
+      const replayBtn = document.getElementById("replayBtn");
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let timer = null;
+      let externalMode = false;
+
+      function render(pct, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        const y = 100 - clamped;
+        liquidLevel.style.transform = `translateY(${y}%)`;
+        pctText.textContent = `${clamped}%`;
+        vessel.setAttribute("aria-valuenow", String(clamped));
+        if (clamped >= 100) {
+          card.setAttribute("aria-busy", "false");
+          titleText.textContent = label || "Archive ready";
+          subText.textContent = "You can download the archive now";
+        } else {
+          card.setAttribute("aria-busy", "true");
+          titleText.textContent = label || "Packing files";
+          subText.textContent = clamped < 50 ? "Collecting files…" : "Compressing the last part…";
+        }
+      }
+
+      function stopDemo() {
+        if (timer) {
+          clearInterval(timer);
+          clearTimeout(timer);
+          timer = null;
+        }
+      }
+
+      function startDemo() {
+        stopDemo();
+        if (reduced) {
+          render(64, "Packing files (static progress)");
+          return;
+        }
+        let value = 0;
+        render(0);
+        timer = setInterval(() => {
+          value = Math.min(100, value + 2);
+          render(value);
+          if (value >= 100) {
+            stopDemo();
+            timer = setTimeout(() => {
+              if (!externalMode) startDemo();
+            }, 1300);
+          }
+        }, 70);
+      }
+
+      function setProgress(value, label) {
+        externalMode = true;
+        stopDemo();
+        render(value, label);
+      }
+
+      function complete(label = "Archive ready") {
+        externalMode = true;
+        stopDemo();
+        render(100, label);
+      }
+
+      function reset() {
+        externalMode = false;
+        startDemo();
+      }
+
+      replayBtn.addEventListener("click", reset);
+      startDemo();
+
+      window.LoadingScreen = { setProgress, complete, reset };
+    })();
+  </script>
+</body>
+</html>

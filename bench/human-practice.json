@@ -1,0 +1,338 @@
+[
+ {
+  "id": "human-p00",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "使用分层窗口实现桌面遮罩层C++代码",
+  "checks": [
+   "Must handle WM_PAINT message for the overlay window",
+   "Must set the mouse cursor state after startup (not left in wait state)",
+   "Must support multiple displays/monitors"
+  ],
+  "source": "67d1c92278a8f3356350b55e9727521d"
+ },
+ {
+  "id": "human-p01",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "make code for colab so i can download models from huggingface",
+  "checks": [
+   "Must work with real Hugging Face URLs containing special characters like parentheses and spaces",
+   "Script must escape or quote URLs so shell doesn't throw syntax errors on parentheses",
+   "Must provide an alternative download method since wget fails in the Colab environment"
+  ],
+  "source": "53871e6a86dc0d5ac1f9192c139e1228"
+ },
+ {
+  "id": "human-p02",
+  "kind": "human",
+  "area": "architecture",
+  "lang": "English",
+  "prompt": "what is the cheapest way for gpu server with remote logins with 8 gpus?",
+  "checks": [
+   "Matches the hardware and software choices to the intended workload, which is generative art on GPUs",
+   "Covers virtualisation software suited to running GPU workflows remotely",
+   "Addresses how one or more GPUs can be partitioned, using open source virtualisation software",
+   "Considers educational discounts from GPU server vendors for a university buyer"
+  ],
+  "source": "ccfeb972954a96b7695d554f770527fe"
+ },
+ {
+  "id": "human-p03",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "请帮我写一个python2的脚本，将一个中文字符串以粗体放进excel表里",
+  "checks": [
+   "Lets the target worksheet in the Excel file be chosen instead of always writing to the first one",
+   "Supports writing several strings, each to its own specified worksheet",
+   "Handles encoding so Chinese text written from Python 2 to Excel is not garbled"
+  ],
+  "source": "e413c9baef1689af0122d7eb9970d022"
+ },
+ {
+  "id": "human-p04",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "开发一个todo app，需要完成以下功能：\n1. 支持标签输入；",
+  "checks": [
+   "Provides a data model design for the todo items and their tags",
+   "Persists data in SQLite, with executable SQL statements for the schema"
+  ],
+  "source": "76c85cde57c53b930ab3f333d351f9be"
+ },
+ {
+  "id": "human-p05",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "ALBHW是一个关于工人分级的装配线平衡的问题，该问题是要找到工人和任务到工位的最佳分配，使总成本最小化。首先通过SALB的数据集生成ALBHW的实例（ALB文件），然后建立整数线性规划模型，目标函数是：最小成本=ch×yh的和，其中ch是h类工人的成本，yh是分配给各工位h类工人的总数。在python中如何写整数线性规划模型的代码",
+  "checks": [
+   "Includes a constraint that each task is assigned to exactly one workstation",
+   "Includes a constraint that each workstation is staffed by exactly one worker of a given skill type"
+  ],
+  "source": "7a9cfee2763db27552f53be10fbd655e"
+ },
+ {
+  "id": "human-p06",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "请你编写《中央空调实体店抖音小红书推广方案》的PPT，分为以下大纲1为什么要推广抖音小红书2推广思路3抖音推广方案4小红书推广方案，要求体现产品的性能、成本、服务、品牌优势。请用MAKRDOWN编写",
+  "checks": [
+   "Backs up the case for promoting on these platforms with user-reach data such as daily active users",
+   "Develops the Douyin promotion plan in enough depth to act on, beyond a high-level outline"
+  ],
+  "source": "1c9cf7792f885335cb7ccb29d32a259c"
+ },
+ {
+  "id": "human-p07",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Make a c++ code for esp32 that can play a mpeg dash audio file with codec aac from a url, decoding with the libhelix-aac library",
+  "checks": [
+   "Handles DASH audio delivered as segmented MP4, as used by video streaming sites, without relying on an XML manifest",
+   "Implements container demuxing in its own code, with no external libraries beyond the defaults and the specified AAC decoder"
+  ],
+  "source": "a5878e142954e2198a62ffab22367ce0"
+ },
+ {
+  "id": "human-p08",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "有一个系统要集成微信开放平台登录，绑定的逻辑用c#应该怎么写",
+  "checks": [
+   "Handles binding conflicts at login, including an unbound WeChat ID or an account already bound to a different one",
+   "Supports single sign-on so one login works across the PC site and WeChat mini programs",
+   "Lets mini program users be signed in without a manual login step",
+   "Accounts for mini program storage being isolated, so sessions cannot be shared the way browser cookies are"
+  ],
+  "source": "f44df0efe8d516a92fedc5e4ef8ce5db"
+ },
+ {
+  "id": "human-p09",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "English",
+  "prompt": "I want to calculate Ellrod index in python. Ellrod index is one of the turbulence indexes. give me the script in python to calculate Ellrod index.",
+  "checks": [
+   "Works on GFS model data as the input, including deriving the horizontal gradients of the u and v winds from it.",
+   "Computes vertical wind shear between two specific pressure levels, 500 and 850 hPa, as part of the index.",
+   "Handles wind fields for the two pressure levels supplied as separate datasets, not only as one array sliced by level."
+  ],
+  "source": "d842b8c7ccea16c430b54181d949a3c4"
+ },
+ {
+  "id": "human-p10",
+  "kind": "human",
+  "area": "design",
+  "lang": "Chinese",
+  "prompt": "以太原双塔、太原理工大学机械馆设计、太原理工大学校徽、理工大设计院标志和建筑学院标设计的胸牌写设计说明",
+  "checks": [
+   "Grounds the design explanation in the badge's actual material and craft, Pingyao lacquerware",
+   "Explains the badge's color theme, which is red, and what it conveys",
+   "Covers how the wearer's name is rendered on the badge, using copper wire"
+  ],
+  "source": "ca57f1bb45837525a0d184d6e223bb8c"
+ },
+ {
+  "id": "human-p11",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Using lua please code me a vampire script for redm",
+  "checks": [
+   "Gives the vampire a super-speed running ability",
+   "Gives the vampire a defensive ability, powered by blood energy, that reduces damage taken",
+   "Lets the vampire teleport to a player in front of them"
+  ],
+  "source": "3962e933bb19e810523077e79eac59d5"
+ },
+ {
+  "id": "human-p12",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "请写一份3万字\"基于AI学习技术训练临床试验数据知识图谱构建智慧病房调度决策系统研究\"，智能调度智慧病房的设备，人员、协调随访、检查、服药时间，从优化目标上讨论，提高资源的利用率，硬件和软件，硬件各种设备，平均一天处理多少检测，软件是研究协调员，平均一天处理多少受试者；第二个是随访有效性，超窗数；失访率等；第三个是依从性，患者是否都能配合实验要求的用药，护理措施，的项目立项说明",
+  "checks": [
+   "The proposal includes a section on prior research foundations directly related to the study.",
+   "The proposal states explicit research objectives, broken down by scheduling of ward equipment, staff, follow-ups, examinations and medication times."
+  ],
+  "source": "8088e778158f49841ed4396569cdc0b2"
+ },
+ {
+  "id": "human-p13",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "arduino code continuous rotation stepper motor with potentiometer with ContinuousStepper Library",
+  "checks": [
+   "The sketch targets an Arduino Uno board.",
+   "The motor turns in a chosen, settable direction while the potentiometer varies only its speed.",
+   "The motor is controlled through a driver with step and direction pins."
+  ],
+  "source": "5ff710e0c5f136a22e1a7d5f5af098fe"
+ },
+ {
+  "id": "human-p14",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Hi. I need to work with C code\ntypedef unsigned char ucCode;\nI need to use strcmp() or strcmp replace",
+  "checks": [
+   "Compares two fixed-size two-element arrays of the custom unsigned char type, not assumed to be null-terminated strings.",
+   "Provides a single function returning 1 when the two values are equal and 0 otherwise.",
+   "Optimises the comparison for execution speed rather than relying only on the standard library call."
+  ],
+  "source": "5e5c85b4e23eba8823c2fb0a452066ed"
+ },
+ {
+  "id": "human-p15",
+  "kind": "human",
+  "area": "plan",
+  "lang": "English",
+  "prompt": "Can you outline for me a detailed business plan on buying  63 Acres of land on a river and turning it into an RV park please list step by step instructions as well as feel free to ask me any questions that will best help you assist me. ",
+  "checks": [
+   "Accounts for the current state of the land, including the work and cost of clearing it.",
+   "Checks current zoning and sets out the steps to rezone agricultural or residential land for an RV park.",
+   "Makes the case for how the development benefits the local community and county, to support approval.",
+   "Addresses site layout and capacity, including the number of RV spaces, shared amenities and use of the river frontage."
+  ],
+  "source": "5957a3a96048666c4567cf52d93c4a4a"
+ },
+ {
+  "id": "human-p16",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "I have this tool I build in rust called \"gtfsort\". This is the repo: \"https://github.com/alejandrogzi/gtfsort\". I want to create a bioconda recipe for this. The only requirement it needs is rust. I already forked the bioconda-recipes repo.",
+  "checks": [
+   "Explains how to obtain the source archive checksum that the recipe requires",
+   "Covers the tooling setup and command needed to build the recipe locally, since base conda may lack the build subcommand",
+   "Addresses which operating systems the package will build for, including macOS and Windows"
+  ],
+  "source": "1399bf9a03ce4579bb008ccdcce91b62"
+ },
+ {
+  "id": "human-p17",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "give me an html code that align with the css code i will provide you after this statment",
+  "checks": [
+   "Page content is tailored to the specific business, a chocolate factory, using its brand name",
+   "Builds the intended page type, a product page rather than a home page"
+  ],
+  "source": "011ec23270354e5e599efc8205f1a068"
+ },
+ {
+  "id": "human-p18",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "风电人工智能图片识别管理系统软件著作",
+  "checks": [
+   "Explains the design approach behind the system",
+   "Describes the algorithm workflow used for recognition",
+   "Sets out the software's technical features",
+   "Provides source code for the system to accompany the copyright material",
+   "Introduces the application fields where the system can be used"
+  ],
+  "source": "5af5f41e05be5ff28a2117cd265f6953"
+ },
+ {
+  "id": "human-p19",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "stream server video on python ",
+  "checks": [
+   "Streams video read from a stored file on the server",
+   "Provides a web page with a video player, served by a Python web framework, to play the stream"
+  ],
+  "source": "c7bdb1cd7cd064ce6f78ee438881fe9c"
+ },
+ {
+  "id": "human-p20",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Write a js program to create postscript pdf",
+  "checks": [
+   "Generates the PDF in plain JavaScript without relying on third-party libraries",
+   "Lets the user download the generated PDF file",
+   "Delivers the complete code assembled into a clear file and folder structure"
+  ],
+  "source": "f6d0b917cf4676437dd7bd226ca7a40f"
+ },
+ {
+  "id": "human-p21",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "how should I write a simple vba code to open a word document and make it active",
+  "checks": [
+   "Brings the opened Word document visibly to the foreground, not leaving it behind other windows",
+   "Any Windows API declarations work on 64-bit Office",
+   "Explains exactly where each piece of code goes and how it is called, for a VBA novice"
+  ],
+  "source": "fe8f13fa68a35f3b98e58ef8c62e5b64"
+ },
+ {
+  "id": "human-p22",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "习近平主席在中国-中亚峰会上的主旨讲话  结合分管的党建教育和财务管理 进行学习交流",
+  "checks": [
+   "Turns the speech's concept of a community with a shared future into concrete actions for putting it into practice, not only reflections on the speech.",
+   "Tailors the actions to the organisation's actual line of business, a public bus company, instead of staying generic."
+  ],
+  "source": "e94c51257dba4d795ac67caaa1e89a06"
+ },
+ {
+  "id": "human-p23",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "Chinese",
+  "prompt": "你觉得在中国创立陪诊这样一个信息平台有前景吗？",
+  "checks": [
+   "Identifies whether platforms offering medical-visit accompaniment already exist in China, covering the competitive landscape.",
+   "Judges whether the venture is worth investing in for someone with no knowledge of the industry, including entry barriers and risks.",
+   "Supports the view on prospects with market research rather than opinion alone.",
+   "Examines successful precedents for this kind of service in other countries.",
+   "Explains how the Chinese market for this service differs materially from markets abroad."
+  ],
+  "source": "639a83a022fe28ff6b0f4323f6740477"
+ },
+ {
+  "id": "human-p24",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "请帮我用英文在亚马逊上设计10个QA，产品是一个双层可旋转的化妆品置物架",
+  "checks": [
+   "Provides an answer for every question, not just the list of questions.",
+   "Works the product's selling points into the Q&A, such as sturdiness, easy cleaning, versatility and smooth rotation."
+  ],
+  "source": "7848a8072eb5b7494e06c8b74dd3d45f"
+ },
+ {
+  "id": "human-p25",
+  "kind": "human",
+  "area": "system",
+  "lang": "Chinese",
+  "prompt": "我有一个docker compose 文件，是用于discord bot 部署的 ，里面的gemini api 要求 使用我本地的 7890 端口（clash for windows ）才能正确访问，有没有办法在docker compose 里面增加一个 nginx service ，让所有 discord bot 都使用7890 端口的代理，需要我提供什么？",
+  "checks": [
+   "The solution must work even though the application's third-party API library offers no way to configure a proxy.",
+   "Use a forward proxy that carries the application's TCP traffic so it appears to originate from the remote overseas server, not merely a reverse proxy.",
+   "Ensure, and show how to confirm, that all of the application's TCP traffic is actually redirected through the local proxy port."
+  ],
+  "source": "60f2dfcafaba2a02322b871c33134ddf"
+ }
+]

@@ -4,7 +4,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createWebServer } from "../src/web/server.js";
-import { currentVersion, splitVersion, versions } from "../src/versions.js";
+import { publicIds } from "../src/guest.js";
+import { currentVersion, splitVersion, versions, withVersion } from "../src/versions.js";
 
 const server = createWebServer();
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -25,9 +26,20 @@ test("each version serves its own rules, on /vN, /N, /vN/ and /vN/mcp, even at t
     const { status, body } = await rpc(p, "initialize", INIT);
     assert.equal(status, 200, p);
     assert.equal(body.result.serverInfo.title, `TrainedByChase v${n}`);
-    for (const rule of rulesIn(n)) assert.ok(body.result.instructions.includes(rule), `${p}: ${rule}`);
+    const full = fs.existsSync(`${folder(n)}/SHORT.md`) ? (await rpc(p, "tools/call", { name: "boost", arguments: {} })).body.result.content[0].text : body.result.instructions;
+    for (const rule of rulesIn(n)) assert.ok(full.includes(rule), `${p}: ${rule}`);
   }));
   await Promise.all([...jobs, ...jobs]);
+});
+
+test("the trial version's instructions fit where an app cuts them off, and name only shared skills", async () => {
+  const { instructions } = (await rpc("/v8", "initialize", INIT)).body.result;
+  assert.ok(instructions.length <= 4096, `${instructions.length}`);
+  const early = instructions.slice(0, 2048);
+  for (const text of ["Always-on: how to work", "Is this right?", "Not stated:", "`skill_load`", "`skill_list`", "`boost`"]) assert.ok(early.includes(text), text);
+  const shared = withVersion(8, publicIds), named = [...instructions.matchAll(/`([a-z]+(?:-[a-z]+)*)`/g)].map((m) => m[1]).filter((n) => n !== "boost");
+  assert.ok(named.length >= 6);
+  for (const n of named) assert.ok(shared.includes(n), n);
 });
 
 test("skill_load follows the version", async () => {

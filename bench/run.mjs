@@ -15,7 +15,7 @@ const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: tr
 const AIS = {
   claude: {
     parallel: 6,
-    command: (prompt, url) => ["claude", ["-p", prompt, "--model", "sonnet", "--effort", "medium", "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--mcp-config", JSON.stringify({ mcpServers: url ? { chase: { type: "http", url } } : {} }), "--setting-sources", "", "--allowedTools", "Bash,Read,Write,Edit,mcp__chase", "--disallowedTools", "WebSearch,WebFetch"]],
+    command: (prompt, url, home, kind) => ["claude", ["-p", prompt, "--model", "sonnet", "--effort", "medium", "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--mcp-config", JSON.stringify({ mcpServers: url ? { chase: { type: "http", url } } : {} }), "--setting-sources", "", ...(kind === "human" ? ["--permission-mode", "acceptEdits", "--allowedTools", "mcp__chase", "--disallowedTools", "Bash,WebSearch,WebFetch"] : ["--allowedTools", "Bash,Read,Write,Edit,mcp__chase", "--disallowedTools", "WebSearch,WebFetch"])]],
     read(events) {
       const end = events.find((e) => e.type === "result") || {}, start = events.find((e) => e.subtype === "init") || {};
       return { text: end.result || "", model: start.model, connected: start.mcp_servers?.some((s) => s.name === "chase" && s.status === "connected"), tokens: end.usage?.output_tokens || 0 };
@@ -49,6 +49,12 @@ const AIS = {
   },
 };
 
+const MADE = 60_000;
+function readMade(dir) {
+  const files = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !/node_modules|\.git\//.test(e.parentPath)).map((e) => path.join(e.parentPath, e.name));
+  return files.map((f) => `--- ${path.relative(dir, f)} ---\n${fs.readFileSync(f, "utf8")}`).join("\n").slice(0, MADE);
+}
+
 const tool = AIS[ai], parallel = Number(process.env.BENCH_PARALLEL) || tool.parallel, root = path.join(outDir, ai);
 let stopped = false;
 
@@ -57,7 +63,7 @@ async function one({ task, version, rep }) {
   if (fs.existsSync(file) || stopped) return;
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "bench-")), home = fs.mkdtempSync(path.join(os.tmpdir(), "bench-home-"));
   for (const [name, text] of Object.entries(task.files || {})) fs.writeFileSync(path.join(work, name), text);
-  const [bin, args, extra] = tool.command(task.prompt, version ? `${base}/v${version}` : null, home);
+  const [bin, args, extra] = tool.command(task.prompt, version ? `${base}/v${version}` : null, home, task.kind);
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(XDG_|OPENCODE)/.test(k)));
   const began = Date.now();
   let out = "", err = "", late = false;
@@ -76,8 +82,9 @@ async function one({ task, version, rep }) {
     return;
   }
   const solution = path.join(work, "solution.py"), code = fs.existsSync(solution) ? fs.readFileSync(solution, "utf8") : null;
+  const made = task.kind === "human" ? readMade(work) : undefined;
   const result = await score(task, got.text, code, work);
-  write(file, { ai, id: task.id, kind: task.kind, version, rep, seconds: +seconds.toFixed(1), late, ...got, ...result, skills: [...new Set([...out.matchAll(/skill_load.{0,300}?\\?"name\\?":\s*\\?"([a-z-]+)/g)].map((m) => m[1]).filter((n) => !n.startsWith("mcp")))], skill: /skill_load/.test(out.split("\n").filter((l) => /tool_use|tool_info|"tool"/.test(l)).join("\n")), code });
+  write(file, { ai, id: task.id, kind: task.kind, version, rep, seconds: +seconds.toFixed(1), late, ...got, ...result, made, skills: [...new Set([...out.matchAll(/skill_load.{0,300}?\\?"name\\?":\s*\\?"([a-z-]+)/g)].map((m) => m[1]).filter((n) => !n.startsWith("mcp")))], skill: /skill_load/.test(out.split("\n").filter((l) => /tool_use|tool_info|"tool"/.test(l)).join("\n")), code });
   console.log(task.id, `v${version}`, result.score, seconds.toFixed(0));
 }
 

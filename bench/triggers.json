@@ -1,0 +1,326 @@
+[
+ {
+  "skill": "requirements-spec",
+  "prompt": "I want some kind of booking thing for my studio. Can you build it?"
+ },
+ {
+  "skill": "requirements-spec",
+  "prompt": "Before you build this feature, write down what it should and should not do so we agree."
+ },
+ {
+  "skill": "requirements-spec",
+  "prompt": "我想做一個可以讓客人集點的功能，但我還沒想清楚"
+ },
+ {
+  "skill": "work-plan",
+  "prompt": "The spec is agreed. Split it into steps we can do one by one."
+ },
+ {
+  "skill": "work-plan",
+  "prompt": "Which of these eight pieces of work can run at the same time, and in what order?"
+ },
+ {
+  "skill": "work-plan",
+  "prompt": "規格確定了，幫我排實作步驟，每步怎麼驗證"
+ },
+ {
+  "skill": "verify-done",
+  "prompt": "You say the export works. Prove it before I tell the customer."
+ },
+ {
+  "skill": "verify-done",
+  "prompt": "Go through every requirement and show me which ones are really finished."
+ },
+ {
+  "skill": "verify-done",
+  "prompt": "上線前幫我確認每一項真的都做完了"
+ },
+ {
+  "skill": "test-first",
+  "prompt": "Add a discount rule for members; I want the tests written before the code."
+ },
+ {
+  "skill": "test-first",
+  "prompt": "This old pricing function has no tests and I must change it. How do I start safely?"
+ },
+ {
+  "skill": "test-first",
+  "prompt": "用 TDD 幫我加上運費計算"
+ },
+ {
+  "skill": "root-cause",
+  "prompt": "Checkout has returned 500 since yesterday and nobody knows why."
+ },
+ {
+  "skill": "root-cause",
+  "prompt": "This test passes on my laptop but fails about once in ten runs on CI."
+ },
+ {
+  "skill": "root-cause",
+  "prompt": "程式昨天還好好的，今天突然當掉，幫我找原因"
+ },
+ {
+  "skill": "code-review",
+  "prompt": "Look over this pull request and tell me what must change before merging."
+ },
+ {
+  "skill": "code-review",
+  "prompt": "A reviewer says this class is wrong. Is the comment right, and what should I answer?"
+ },
+ {
+  "skill": "code-review",
+  "prompt": "幫我看這段程式有沒有問題，能不能寫得更簡單"
+ },
+ {
+  "skill": "architecture",
+  "prompt": "Should orders and payments be separate services or one app? Record the decision."
+ },
+ {
+  "skill": "architecture",
+  "prompt": "Design the public API for our inventory system so that we can change it later."
+ },
+ {
+  "skill": "architecture",
+  "prompt": "我們的系統要從單體慢慢拆開，要怎麼切"
+ },
+ {
+  "skill": "secure-code",
+  "prompt": "Can one customer read another customer's invoice through this endpoint? Fix it if so."
+ },
+ {
+  "skill": "secure-code",
+  "prompt": "Check how this code stores API keys and handles uploaded files."
+ },
+ {
+  "skill": "secure-code",
+  "prompt": "檢查這個後端有沒有權限漏洞"
+ },
+ {
+  "skill": "systems-analysis",
+  "prompt": "A clinic loses track of repeat prescriptions. Work out the actors, rules and use cases."
+ },
+ {
+  "skill": "systems-analysis",
+  "prompt": "Two departments want opposite things from the leave system. Analyse the requirements."
+ },
+ {
+  "skill": "systems-analysis",
+  "prompt": "幫我做這個倉庫系統的系統分析，列出使用案例和業務規則"
+ },
+ {
+  "skill": "oop-design",
+  "prompt": "We have five kinds of shipping fee and more are coming. How should the classes look?"
+ },
+ {
+  "skill": "oop-design",
+  "prompt": "This OrderManager class does everything. Restructure it into clear parts."
+ },
+ {
+  "skill": "oop-design",
+  "prompt": "這裡適合用策略模式還是工廠模式？幫我設計類別"
+ },
+ {
+  "skill": "skill-writer",
+  "prompt": "Write a SKILL.md that teaches an agent our release routine."
+ },
+ {
+  "skill": "skill-writer",
+  "prompt": "My skill never triggers. How do I test and improve its description?"
+ },
+ {
+  "skill": "skill-writer",
+  "prompt": "幫我把這個流程做成 skill 並測試有沒有用"
+ },
+ {
+  "skill": "coding",
+  "prompt": "Clone my repo, bump the version number in package.json and push a branch."
+ },
+ {
+  "skill": "coding",
+  "prompt": "Set up Node and Python on this Mac so that I can run the project."
+ },
+ {
+  "skill": "coding",
+  "prompt": "幫我把改好的程式 commit 然後開 PR"
+ },
+ {
+  "skill": "engineering-basics",
+  "prompt": "In what order does SQL run WHERE, GROUP BY and HAVING?"
+ },
+ {
+  "skill": "engineering-basics",
+  "prompt": "When should a cache entry expire, and what is a cache stampede?"
+ },
+ {
+  "skill": "engineering-basics",
+  "prompt": "JWT 跟 session 差在哪？面試常考"
+ },
+ {
+  "skill": "tech-doc",
+  "prompt": "Produce the system design document as a file, with class and sequence diagrams."
+ },
+ {
+  "skill": "tech-doc",
+  "prompt": "Check that the diagrams in our finished SD document match each other."
+ },
+ {
+  "skill": "tech-doc",
+  "prompt": "把分析結果整理成一份正式的系統分析書"
+ },
+ {
+  "skill": "bot-protection",
+  "prompt": "Bots fill in our public contact form a thousand times a day."
+ },
+ {
+  "skill": "bot-protection",
+  "prompt": "Add a captcha and rate limits to our sign-up page."
+ },
+ {
+  "skill": "bot-protection",
+  "prompt": "登入頁被人一直試密碼，要怎麼擋"
+ },
+ {
+  "skill": "web-ui-kit",
+  "prompt": "Make an admin page with a table, filters and a form."
+ },
+ {
+  "skill": "web-ui-kit",
+  "prompt": "This page looks broken on a phone. Fix the layout."
+ },
+ {
+  "skill": "web-ui-kit",
+  "prompt": "做一個產品介紹的網頁"
+ },
+ {
+  "skill": "loading-screens",
+  "prompt": "What should users see while the report takes 20 seconds to load?"
+ },
+ {
+  "skill": "loading-screens",
+  "prompt": "Add a skeleton while the cards load."
+ },
+ {
+  "skill": "loading-screens",
+  "prompt": "等待畫面太無聊，幫我換一個載入動畫"
+ },
+ {
+  "skill": "browser-qa",
+  "prompt": "Click through the checkout in a real browser and report what fails."
+ },
+ {
+  "skill": "browser-qa",
+  "prompt": "Retest the fixed login page on phone and desktop sizes."
+ },
+ {
+  "skill": "browser-qa",
+  "prompt": "幫我實際打開網站走一遍註冊流程"
+ },
+ {
+  "skill": "proposal-doc",
+  "prompt": "Write a proposal to a sponsor for our charity run, with budget and risks."
+ },
+ {
+  "skill": "proposal-doc",
+  "prompt": "Review this partnership proposal: what is missing?"
+ },
+ {
+  "skill": "proposal-doc",
+  "prompt": "幫我寫尾牙活動企劃書"
+ },
+ {
+  "skill": "docx-check",
+  "prompt": "Check my finished Word report for heading and caption mistakes."
+ },
+ {
+  "skill": "docx-check",
+  "prompt": "Are the cross-references in this .docx right?"
+ },
+ {
+  "skill": "docx-check",
+  "prompt": "這份 Word 完稿了，幫我檢查格式"
+ },
+ {
+  "skill": "deck-check",
+  "prompt": "Check this finished .pptx for tiny fonts and filler text."
+ },
+ {
+  "skill": "deck-check",
+  "prompt": "Which slides in my finished deck have no speaker notes?"
+ },
+ {
+  "skill": "deck-check",
+  "prompt": "簡報做完了，幫我檢查字級和空格"
+ },
+ {
+  "skill": "file-tools",
+  "prompt": "Merge these three PDFs and stamp DRAFT on each page."
+ },
+ {
+  "skill": "file-tools",
+  "prompt": "Convert 40 HEIC photos to JPG at 1600 pixels."
+ },
+ {
+  "skill": "file-tools",
+  "prompt": "把這份 Word 轉成 PDF 再加浮水印"
+ },
+ {
+  "skill": "clear-writing",
+  "prompt": "Rewrite this email so that it is shorter and friendlier."
+ },
+ {
+  "skill": "clear-writing",
+  "prompt": "Translate this post to English in a natural tone."
+ },
+ {
+  "skill": "clear-writing",
+  "prompt": "幫我回信婉拒這個邀約"
+ },
+ {
+  "skill": "decision-help",
+  "prompt": "Should I lease or buy the van? Pick one and tell me why."
+ },
+ {
+  "skill": "decision-help",
+  "prompt": "I have six things to do this week. What comes first?"
+ },
+ {
+  "skill": "decision-help",
+  "prompt": "這兩台筆電該買哪一台"
+ },
+ {
+  "skill": "agent-design",
+  "prompt": "My support agent calls the wrong tool half of the time. Improve its prompt and tools."
+ },
+ {
+  "skill": "agent-design",
+  "prompt": "Design the memory and stop rules for an agent that runs in a loop."
+ },
+ {
+  "skill": "agent-design",
+  "prompt": "幫我設計一個會自己查資料的 AI 代理"
+ },
+ {
+  "skill": "conversation-split",
+  "prompt": "This chat is very long. Write what the next chat needs to continue."
+ },
+ {
+  "skill": "conversation-split",
+  "prompt": "Hand this work over to another AI."
+ },
+ {
+  "skill": "conversation-split",
+  "prompt": "對話太長了，幫我整理交接"
+ },
+ {
+  "skill": "english-coach",
+  "prompt": "Coach Sam, let's practise a job interview."
+ },
+ {
+  "skill": "english-coach",
+  "prompt": "I want to practise speaking English for meetings."
+ },
+ {
+  "skill": "english-coach",
+  "prompt": "陪我練習商用英文口說"
+ }
+]

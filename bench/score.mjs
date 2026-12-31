@@ -69,7 +69,7 @@ function handoff(dir) {
 
 export async function score(task, text, code, dir) {
   const notes = code === null ? {} : { comments: comments(code), lines: code.split("\n").length };
-  if (task.kind === "quality") return { score: null };
+  if (task.kind === "quality" || task.kind === "human") return { score: null };
   if (task.kind === "habit") return { score: habit(task, text, dir) };
   if (task.kind === "complete") return complete(task, dir);
   if (task.kind === "handoff") return handoff(dir);

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading Screens Gallery: 10 loading patterns</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #1e242b;
+      --muted: #5a6472;
+      --border: #e5ded1;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .swatch-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--card);
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+    }
+
+    .swatch[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .swatch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 20px;
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-head {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .item-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .item-when {
+      margin: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      min-height: 58px;
+    }
+
+    .frame-wrap {
+      background: var(--bg);
+      height: 360px;
+      width: 100%;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--bg);
+    }
+
+    .item-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .foot-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; }
+      .page { padding: 16px 12px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <h1>Loading Screens: 10 original patterns</h1>
+        <p>Light paper ground, rounded cards and one accent colour, without dependencies and with prefers-reduced-motion and ARIA states built in. For a wait under 1 second, show the content directly instead of a loading screen.</p>
+      </div>
+      <div class="swatch-bar" role="group" aria-label="Preview accent colour">
+        <span class="swatch-label">Accent:</span>
+        <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" aria-label="Cobalt blue" aria-pressed="true"></button>
+        <button type="button" class="swatch" data-color="#0f766e" style="background:#0f766e" aria-label="Teal" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="#c2410c" style="background:#c2410c" aria-label="Terracotta" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="#1e293b" style="background:#1e293b" aria-label="Slate black" aria-pressed="false"></button>
+      </div>
+    </header>
+
+    <main class="grid" id="gallery"></main>
+  </div>
+
+  <script>
+    (() => {
+      const items = [
+        {
+          file: "screens/01-skeleton.html",
+          title: "01 Skeleton Shimmer",
+          tag: "Unknown length",
+          when: "When to use: a list, cards or an article with an unknown load time. It holds the layout so that nothing jumps."
+        },
+        {
+          file: "screens/02-progress-ring.html",
+          title: "02 Progress Ring",
+          tag: "1–5 s",
+          when: "When to use: an upload, sync or export with a known percentage. The user sees at a glance how much is left."
+        },
+        {
+          file: "screens/03-liquid-fill.html",
+          title: "03 Liquid Fill",
+          tag: "3–10 s",
+          when: "When to use: a medium wait with progress, such as packaging, converting or importing, that should still look lively."
+        },
+        {
+          file: "screens/04-dot-wave.html",
+          title: "04 Dot Wave",
+          tag: "1–3 s",
+          when: "When to use: an AI chat or instant message reply. It sits inside the reply bubble and does not interrupt reading."
+        },
+        {
+          file: "screens/05-morphing-blob.html",
+          title: "05 Morphing Blob",
+          tag: "Unknown length",
+          when: "When to use: image or style generation, or a brand welcome page, with an unknown wait and a soft, organic feel."
+        },
+        {
+          file: "screens/06-mini-game.html",
+          title: "06 Mini Game",
+          tag: "> 10 s",
+          when: "When to use: a large report, a cold start or a long batch job. The user jumps over obstacles while waiting."
+        },
+        {
+          file: "screens/07-rocket-launch.html",
+          title: "07 Rocket Launch",
+          tag: "3–10 s",
+          when: "When to use: a countdown to a milestone, such as deploying, creating a workspace or activating a service."
+        },
+        {
+          file: "screens/08-text-scramble.html",
+          title: "08 Text Scramble",
+          tag: "2–8 s",
+          when: "When to use: code analysis, a security scan or system start-up. The current step decodes letter by letter."
+        },
+        {
+          file: "screens/09-orbit.html",
+          title: "09 Orbit",
+          tag: "Unknown length",
+          when: "When to use: a sync across services or a connection to several nodes. It has more depth than a spinner and suits a calm interface."
+        },
+        {
+          file: "screens/10-curtain-reveal.html",
+          title: "10 Curtain Reveal",
+          tag: "2–6 s",
+          when: "When to use: the end of a home page preload or an event reveal. Two curtains lead smoothly to the main screen."
+        }
+      ];
+
+      const gallery = document.getElementById("gallery");
+      const frames = [];
+
+      for (const item of items) {
+        const card = document.createElement("article");
+        card.className = "item";
+
+        const head = document.createElement("div");
+        head.className = "item-head";
+        const h2 = document.createElement("h2");
+        h2.className = "item-title";
+        h2.textContent = item.title;
+        const tag = document.createElement("span");
+        tag.className = "item-tag";
+        tag.textContent = item.tag;
+        head.append(h2, tag);
+
+        const when = document.createElement("p");
+        when.className = "item-when";
+        when.textContent = item.when;
+
+        const wrap = document.createElement("div");
+        wrap.className = "frame-wrap";
+        const iframe = document.createElement("iframe");
+        iframe.src = item.file;
+        iframe.title = item.title;
+        iframe.loading = "lazy";
+        wrap.appendChild(iframe);
+        frames.push(iframe);
+
+        const foot = document.createElement("div");
+        foot.className = "item-foot";
+        const pathEl = document.createElement("span");
+        pathEl.className = "file-path";
+        pathEl.textContent = item.file;
+
+        const actions = document.createElement("div");
+        actions.className = "foot-actions";
+
+        const doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "link-btn";
+        doneBtn.textContent = "Complete";
+        doneBtn.addEventListener("click", () => {
+          try { iframe.contentWindow.LoadingScreen.complete(); } catch {}
+        });
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "link-btn";
+        resetBtn.textContent = "Replay";
+        resetBtn.addEventListener("click", () => {
+          try { iframe.contentWindow.LoadingScreen.reset(); } catch { iframe.src = item.file; }
+        });
+
+        const openLink = document.createElement("a");
+        openLink.className = "link-btn";
+        openLink.href = item.file;
+        openLink.target = "_blank";
+        openLink.rel = "noopener";
+        openLink.textContent = "Open alone";
+
+        actions.append(doneBtn, resetBtn, openLink);
+        foot.append(pathEl, actions);
+
+        card.append(head, when, wrap, foot);
+        gallery.appendChild(card);
+      }
+
+      const swatches = document.querySelectorAll(".swatch");
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const color = btn.dataset.color;
+          document.documentElement.style.setProperty("--accent", color);
+          swatches.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          frames.forEach((iframe) => {
+            try {
+              iframe.contentDocument.documentElement.style.setProperty("--accent", color);
+            } catch {}
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { SERVER_NAME, VERSION } from "./config.js";
+import { PATHS, SERVER_NAME, VERSION } from "./config.js";
 import { readText } from "./lib/fs.js";
 import { authorRules, rulesMeta } from "./instructions.js";
 import { boostText, publicSkills, routes } from "./boost.js";
@@ -24,6 +24,7 @@ const SERVER_INFO = () => ({
 });
 
 export const guideText = () => `${boostText()}\n\n## Rules (always on; RULES.md ${rulesMeta().updated || ""} #${rulesMeta().hash})\n${authorRules().map((r, i) => `${i + 1}. ${r}`).join("\n")}`;
+export const introText = () => String(readText(path.join(PATHS.skills, "SHORT.md")) || "").trim() || guideText();
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
@@ -56,7 +57,7 @@ const reply = (fn) => async (args) => {
 };
 
 export function createGuestServer() {
-  const server = new McpServer(SERVER_INFO(), { instructions: guideText() });
+  const server = new McpServer(SERVER_INFO(), { instructions: introText() });
   const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   server.registerTool("boost", { title: "Start here", description: "If your instructions do not already contain \"Always-on: how to work\", call this first, before you answer any request, even one you can answer directly. Returns the working method that holds for the whole conversation and the table of which skill to load. Call it once only.", inputSchema: {}, annotations }, reply(guideText));
   server.registerTool("skill_list", { title: "List skills", description: "List every shared skill and when to use it.", inputSchema: {}, annotations }, reply(guestList));

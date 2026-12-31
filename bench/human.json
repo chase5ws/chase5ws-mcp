@@ -1,0 +1,775 @@
+[
+ {
+  "id": "human-01",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "使用WINDOWS X64汇编 让当前程序YIELD",
+  "checks": [
+   "Saves the full register context when yielding, so execution can later resume where it left off",
+   "Works from C code, storing the saved registers in C variables or structures for later restoration"
+  ],
+  "source": "cb2b74f7f7b3f134a03654d3b35132ad"
+ },
+ {
+  "id": "human-02",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "有一个数字化平台，这个平台用于显示分析租赁共享比例，请写一篇关于使用这个数字化平台的使用案例",
+  "checks": [
+   "Grounds the case in the actual business setting: a company leasing base station towers to several tenant companies.",
+   "Reflects the cost-sharing rule that more tenants sharing a site lowers each one's share, lowest when all three share.",
+   "Writes from the viewpoint of a tenant that built the platform to cut rental costs by analysing sharing ratios across all sites.",
+   "Follows the organisation's case-study structure: background, description of the practice, results, and next steps."
+  ],
+  "source": "13e6cd40b310cec67ff7da4f6e375a3c"
+ },
+ {
+  "id": "human-03",
+  "kind": "human",
+  "area": "design",
+  "lang": "Chinese",
+  "prompt": "基于Linux+qt的智能车载系统的软件系统整体设计",
+  "checks": [
+   "The overall design covers the specific in-vehicle functions required, such as weather, time, maps, music and video.",
+   "The design goes down to the internal logic and algorithms of individual modules, such as weather.",
+   "The map module has its own detailed algorithm design."
+  ],
+  "source": "6927aeb9fc0183cb6a35b35d390ec34f"
+ },
+ {
+  "id": "human-04",
+  "kind": "human",
+  "area": "architecture",
+  "lang": "Chinese",
+  "prompt": "我想的是做的是：其中一个主项目进行用户注册登录、付费、用户管理等功能，然后其他两个项目分别是fastapi框架的ai模型api接口供给主项目调用，如何实现这些的连接",
+  "checks": [
+   "States whether a microservice architecture is actually warranted for a project of this size.",
+   "States whether container orchestration such as Kubernetes is needed or a simpler deployment is enough."
+  ],
+  "source": "363b01165d6654e41a7278a1d03ba823"
+ },
+ {
+  "id": "human-05",
+  "kind": "human",
+  "area": "architecture",
+  "lang": "Chinese",
+  "prompt": "我想实现用户手机号注册登录、微信和银行卡付费、用户管理、用户邀请的系统项目，具体选用什么技术栈比较好",
+  "checks": [
+   "Explains why alternative backend languages such as Python and Go are or are not suitable.",
+   "Commits to one preferred technology for this specific project instead of only listing options."
+  ],
+  "source": "46c2435d70c19c84f632b29241611dd0"
+ },
+ {
+  "id": "human-06",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "can  you generate c# code for dwg file compare?",
+  "checks": [
+   "Provides a graphical user interface for running the file comparison.",
+   "Visually shows the differences between the two drawings.",
+   "Reports the measured distance for the differences between the drawings.",
+   "Delivers complete, runnable code rather than partial snippets."
+  ],
+  "source": "2f9496a2a9fa42fe92544e6545f85a8c"
+ },
+ {
+  "id": "human-07",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "English",
+  "prompt": "write me a pandas python code to calculate the mean of each excel data from the second column, and use these values to make a plot on Y-axis with manual values set for X-axis",
+  "checks": [
+   "Processes a whole batch of many separate Excel files, computing one mean per file for the plot.",
+   "Lets the plot's axes start at a true (0,0) origin.",
+   "Gives control over X-axis limits so a chosen value sits at the plot's edge, without default padding."
+  ],
+  "source": "c17913c73cfcea0c48c69d1d9e5ffddb"
+ },
+ {
+  "id": "human-08",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "假如给你很多的中文查询句子，这些查询句子的结构有很多，有些查询句子的结构相似，有些则不相似，请问怎么把这些查询句子进行分类，让结构相似的查询句子分到一起。通过查询句子的结构相似度进行聚类，而不是通过句子语义相似度进行聚类，请用nlp方法。请写出完整的代码",
+  "checks": [
+   "Reads the input sentences from an Excel file and writes the clustering results back to Excel",
+   "Builds the solution on the person's intended NLP toolkits (HanLP and sentence-transformers), confirming library choices for Chinese structural parsing and embedding"
+  ],
+  "source": "08ad0523e6ac4f1e7c1f4056355a8c0e"
+ },
+ {
+  "id": "human-09",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Please write a program code or query that will display the addresses of contracts created within the last 24 hours on the Binance Smart Chain network",
+  "checks": [
+   "Lists only contracts whose source code is verified, not every newly created contract",
+   "Returns a bounded set of the most recent results, such as the latest 100",
+   "Authenticates with the blockchain explorer through an API key",
+   "Results match the explorer's public list of verified open-source contracts"
+  ],
+  "source": "ed4ce7b086a62bd550e555de686dd9d3"
+ },
+ {
+  "id": "human-10",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "有办法实现自动mock缺失的模块吗，比如从导入报错中获取缺失的模块名，然后mock重新导入",
+  "checks": [
+   "Lets the program carry on with its normal flow after an import failure has been handled",
+   "Mocked dependencies still work when imported classes inherit from them, without causing metaclass conflicts",
+   "Supports the real goal of reading class names and attributes by reflection, importing successfully despite dependency errors"
+  ],
+  "source": "15b04fd5b857122360dd87db08f66da1"
+ },
+ {
+  "id": "human-11",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "超算平台在管理学院实验室中的应用",
+  "checks": [
+   "Justifies why a management school laboratory needs supercomputing at all, not only how it could be applied",
+   "Addresses the lab's need for a cloud storage platform alongside computing power",
+   "Addresses the lab's need for a cloud database platform to manage data"
+  ],
+  "source": "9bd8adb07fe5078000f856a94c669bc2"
+ },
+ {
+  "id": "human-12",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "读毛泽东开展调查研究的读书心得   网格渠道调研    家宽、专线  “三问”基层调研工\n作法   问策于实际，定方案明确方向   问需于一线，进基层摸清实情    问效于实事，列清单破解难题",
+  "checks": [
+   "Meets the required length of about 1500 Chinese characters",
+   "Ties the reflections to concrete service quality improvement goals for home broadband and gigabit service",
+   "Applies the investigation method to improving the quality of enterprise dedicated lines",
+   "Covers distilling lessons from practice and spreading them more widely"
+  ],
+  "source": "c414101fcc0aa698a19835d7a61bb0f2"
+ },
+ {
+  "id": "human-13",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "帮我制作一个自闭症宣传片，包括脚本，时常，画面",
+  "checks": [
+   "Aims the video at making the general public more accepting of autistic people",
+   "Educates viewers so they understand autism better, not only feel sympathy",
+   "Keeps production feasible by limiting how many people appear on camera"
+  ],
+  "source": "b0806e52dcc8e5999412c43a16e43a6c"
+ },
+ {
+  "id": "human-14",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "请记住你是一名python编程专家，我是一名python初学都，有C#基础，我要在一个30天之内学会python的基础知识，请帮我制定一份详细的计划表，要求能掌柜python的基础知识，并能编写简单的应用程序",
+  "checks": [
+   "Recommends a specific development environment for the learner to install and configure",
+   "Pairs the study plan with matching tutorials and practice projects, with links",
+   "Points to sources of practice exercises in addition to tutorials"
+  ],
+  "source": "004067a523c6ff1ccd9029b394849689"
+ },
+ {
+  "id": "human-15",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "请记住你是一名有着20年经验的编程专家，你精通所有编程语言，我有一些C#编程基础，我现在想开发一个简单的网站，和一个winfom客户端,要求客户软件能和网站通信，并读取和存储数据，并有多用户登陆功能，也就是CS架构，你推荐学习哪种编程语言来实现网站开发，要求简单能快速入门，能做出一定复杂度的网站",
+  "checks": [
+   "Covers database learning, since the website has to store and read data",
+   "Lists the concrete knowledge points to study in each part of the learning plan"
+  ],
+  "source": "ef32577f4ccd9e2b7bdbda3369b2e188"
+ },
+ {
+  "id": "human-16",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "能否给段示例代码，用__android_log_buffer_read 来读取logd中的日志的",
+  "checks": [
+   "Provides a complete, runnable program rather than only a code fragment",
+   "States which libraries must be linked to build the program",
+   "Clarifies which Android versions the approach works on, including Android 11"
+  ],
+  "source": "9736f6b29520c4b238d1b1a947adfd2a"
+ },
+ {
+  "id": "human-17",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "springboot如何在post接口里面使用request",
+  "checks": [
+   "Covers receiving uploaded files in the POST endpoint as well as ordinary parameters",
+   "Reads POST data from the request itself, without binding it to a specific class",
+   "Parses a JSON body sent by the frontend inside the POST endpoint"
+  ],
+  "source": "cd12199c211e1b82ed3acee89087df2f"
+ },
+ {
+  "id": "human-18",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "write me code for update api asp.net c#",
+  "checks": [
+   "The update API accepts and handles the data as JSON.",
+   "Shows how a client app, here Xamarin Forms in C#, sends the data to the API with a PUT request."
+  ],
+  "source": "625ebba4dac4ef25ffd73435eaec468a"
+ },
+ {
+  "id": "human-19",
+  "kind": "human",
+  "area": "design",
+  "lang": "English",
+  "prompt": "Hey there, I got an Ai to genereta 2d assets for me for a game, but I need a way to auto animate these assets, or at least auto make a sprite sheet",
+  "checks": [
+   "Covers the easiest end-to-end workflow for creating assets and getting them into the game, not only animating existing ones.",
+   "Keeps a consistent inky, e-ink art style that still looks good in motion.",
+   "Provides reusable image-generation prompts for the different asset types, including tilemaps and characters.",
+   "Produces consistent multiple views of a character in a neutral pose, suitable for later animation."
+  ],
+  "source": "0ee98a16a58674f41607c6780e225fff"
+ },
+ {
+  "id": "human-20",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Hi, I would like to use OpenSSL to get random outcomes generated from AES-CBC, in C++. Namely, I would like to have a code from which I can ask for a 32-bit word that should be generated from AES-CBC. Do you know how to do?",
+  "checks": [
+   "Supplies an ongoing stream of 32-bit words beyond the few in one cipher block, with good statistical properties and proper state handling between calls.",
+   "The generator is suitable for cryptographic use, with an appropriate cipher mode and safe handling of key and IV."
+  ],
+  "source": "9607f4da5a06c5e73cf6ae21720a4153"
+ },
+ {
+  "id": "human-21",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "我有3个月的交易数据，字段是 open_time,open,high,low,close,volume,quote_volume,count， 请使用pytorch的Transformer对未来7天的high和low做预测，注意要使用位置编码器和batch，直接给出示例代码，注意将代码缩进",
+  "checks": [
+   "Explicitly implements the multi-head self-attention and feed-forward network as custom modules, not only built-in Transformer layers.",
+   "Explains how the main model components, such as self-attention and feed-forward layers, contribute to the forecast.",
+   "Addresses which additional features or inputs beyond the raw fields could improve the Transformer's predictions."
+  ],
+  "source": "996e8d9f172ad8c72dca8c82a141f603"
+ },
+ {
+  "id": "human-22",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "写一个TCP客户端程序，支持从文本中读取16进制报文，并按照每行为一帧报文发送出去",
+  "checks": [
+   "Lets the user enter the server IP and port and choose the message file at run time, through a graphical interface",
+   "Shows the sent and received frames in a visible log area",
+   "Offers an option to wait for the server's reply after each frame before sending the next",
+   "Paces frames with a configurable send interval in milliseconds instead of sending them all at once",
+   "Runs network work off the main thread so the display updates asynchronously during sending"
+  ],
+  "source": "5009b677b38da1beb71ff7e4bf391f97"
+ },
+ {
+  "id": "human-23",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "write a python program that can finetune gpt 2 using input from local text file",
+  "checks": [
+   "Explains which pretrained model sizes can be chosen and what value to set for the model name",
+   "Provides code to load the finetuned model and test its generated output",
+   "Explains how the training text file should be formatted"
+  ],
+  "source": "98d00ad5a6c987302f7238a46f9abc08"
+ },
+ {
+  "id": "human-24",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "java code to create randomized drum patterns based on a pattern matching 16 steps in a tracker. use 4 music styles as examples like salsa, bossa , reggae and  tango and export each as midi file",
+  "checks": [
+   "Provides several distinct 16-step base patterns for each music style, not just one.",
+   "Builds longer sequences spanning a full 64-step track by chaining and developing the 16-step patterns.",
+   "Varies repetitions with a controlled, small degree of randomness so patterns evolve while keeping the style recognisable."
+  ],
+  "source": "03e584d517a99bd633581b27be6d26ec"
+ },
+ {
+  "id": "human-25",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "以学生为主体，以信息化技术素养培养为抓手，以新医科临床胜任力培养为目标，基于这样的教学理念，请帮我设计一份蛋白质合成的教学模式",
+  "checks": [
+   "Includes a concrete worked lesson example on the actual subject content, not only an abstract teaching framework",
+   "Shows how information technology supports interactive teaching in the lesson",
+   "Explains specifically how digital tools are used to make the teaching of this topic innovative"
+  ],
+  "source": "14df4245ad22efb5fe792e86474b2e7a"
+ },
+ {
+  "id": "human-26",
+  "kind": "human",
+  "area": "system",
+  "lang": "English",
+  "prompt": "i m trying to build a injection machine with raspberry pi and arduino where raspberry pi handles ui and process settings and arduino handles motor and temp control.",
+  "checks": [
+   "Handles the machine's actual actuator set: several stepper motors for injection, filling and mold opening and closing, plus multiple heating zones",
+   "Addresses control loop timing, estimating how long one iteration takes in milliseconds",
+   "Defines the data design for the settings and values the system handles"
+  ],
+  "source": "b582f8db42d13b47c7ffbbd058c4d2c1"
+ },
+ {
+  "id": "human-27",
+  "kind": "human",
+  "area": "design",
+  "lang": "Chinese",
+  "prompt": "如何设计cnn模型来提取图像中曲线的数量信息",
+  "checks": [
+   "Provides runnable example code for the proposed model, not only a conceptual design",
+   "Explains what the pooling layers do and how they work, with a code example",
+   "Explains how to choose convolution kernel size and the effects of making it too large"
+  ],
+  "source": "0aa812ff47ffc7d919e68de857cff1b7"
+ },
+ {
+  "id": "human-28",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "My hyperlink is too long to fit in an excel formula, how can i remedy this?",
+  "checks": [
+   "Solves the long link problem without relying on third-party websites or services",
+   "Keeps the proposed solution within Excel's 255-character limit for formula text"
+  ],
+  "source": "d22b4ac3a3f3c04694bb47fb987cc77e"
+ },
+ {
+  "id": "human-29",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "Chinese",
+  "prompt": "我有一个表格，有三列，第一列列名为X，其表示的是基因名；第二列是基因对应的pvalue，列名为pvalue；第三列为基因对应的log2FoldChange，列名为log2FoldChange；现在我想用Rstudio做一个点图，纵轴就是第一列中出现的基因，横轴只有一个，名字为KD；点的大小表示pvalue的数值；点的颜色表示log2FoldChange的大小，颜色小到大从蓝到红",
+  "checks": [
+   "Uses a diverging color scale centered on zero, so that a log2 fold change of zero appears white between the negative and positive colors.",
+   "Maps point size inversely to p-value, so that more significant genes (smaller p-values) appear as larger points.",
+   "Uses a clean white plot background suitable for presenting results, instead of the default grey theme.",
+   "Keeps reference grid lines visible on the plot background to help read point positions.",
+   "Draws a black border around the plotting panel, with the axis labels placed outside the frame."
+  ],
+  "source": "f3e2499e9d60488e86ec746b01111381"
+ },
+ {
+  "id": "human-30",
+  "kind": "human",
+  "area": "document",
+  "lang": "English",
+  "prompt": "hello \ni have a home service application named Tohomi \nthis app is 2 part , user and provider .\nnow i want to make a script to attract providers to my app \nhelp me to create a script for 30 second hight conversion ads",
+  "checks": [
+   "Provides the ad script in Arabic, the language needed for the target audience",
+   "Ends with a concrete call to action inviting providers to register, stating the starting price"
+  ],
+  "source": "f10dd13d2d05f7fb26ee18a932b1f2ce"
+ },
+ {
+  "id": "human-31",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "求解六维常微分方程组的Matlab程序\n",
+  "checks": [
+   "Solves for unknown constants and an unknown initial value so that the given end-of-integration conditions are met",
+   "Treats the final integration time as unknown and determines it from an additional terminal condition"
+  ],
+  "source": "61693987b49ecebfbf6135a75665c068"
+ },
+ {
+  "id": "human-32",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "Chinese",
+  "prompt": "Amazon  Tiktok Temu  三大电商平台，在北美  欧洲 和东南亚的趋势是怎样的？请分析下",
+  "checks": [
+   "Tailors the advice to a Chinese cross-border startup seller, identifying the focus areas for winning orders and profit quickly",
+   "Ends with a clear recommendation of which platforms to start with and which to prioritise"
+  ],
+  "source": "40e7b74fa83a5d84cb7a5713cf48b420"
+ },
+ {
+  "id": "human-33",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "Chinese",
+  "prompt": "作为一名资深的亚马逊卖家，想创业做跨境电商，哪些平台会在未来5年飞速发展？",
+  "checks": [
+   "Compares the candidate platforms' advantages and drawbacks so the seller can choose among them",
+   "Identifies the most critical success factors for an entrepreneur running the business"
+  ],
+  "source": "b9d5fd3bd8ecbde4876aef6db49052fb"
+ },
+ {
+  "id": "human-34",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "i need a code to make a voting model between output between SVM, LST and Bi-LSTM",
+  "checks": [
+   "Works with BERT-based text processing on the person's Quora question dataset, using an LSTM model in the voting ensemble",
+   "Evaluates results with accuracy, confusion matrix, precision, recall and F1 score"
+  ],
+  "source": "ef3194722e122e5db2056bc87c3b9004"
+ },
+ {
+  "id": "human-35",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "川渝非遗保护联盟2023年非遗保护成果展暨成渝双城非遗保护新使命“传承与创新”交流会 执行方案",
+  "checks": [
+   "Breaks down every segment of the event into detailed, actionable arrangements",
+   "Includes an itemised budget table that fits the event's fixed total budget"
+  ],
+  "source": "6892f4e9e85049f4e3a8af058f0f7d00"
+ },
+ {
+  "id": "human-36",
+  "kind": "human",
+  "area": "design",
+  "lang": "English",
+  "prompt": "Mermaid syntax diagram flow for an Authorization Code Flow\n",
+  "checks": [
+   "Covers the OpenID Connect version of the flow, including its identity layer, not only generic OAuth authorization code.",
+   "Presents the flow as a sequence diagram showing the interactions between participants in order."
+  ],
+  "source": "d82e2b9cdf57c04021e96348c37edf85"
+ },
+ {
+  "id": "human-37",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "visualstudio c#, build a package",
+  "checks": [
+   "The package should be a NuGet package that works across platforms.",
+   "Explains how to consume the package locally without publishing it to a public repository."
+  ],
+  "source": "f4ecbb4d65932d351b53a803db37c9ff"
+ },
+ {
+  "id": "human-38",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": ".net C# 有什么方法可以模拟网页前台form形式的表单向一个地址提交数据？",
+  "checks": [
+   "Correctly encodes and submits Chinese and special characters, stating whether manual encoding is needed.",
+   "Works when code is written inline in an ASPX page without a code-behind file, including any framework configuration required.",
+   "Offers a form-submission approach that works on older runtimes such as .NET Framework 4.0, stating version requirements."
+  ],
+  "source": "7f6ae53a5fd713a656c09740aa699815"
+ },
+ {
+  "id": "human-39",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "Chinese",
+  "prompt": "请你设计一个实验：每一个实验对象都拥有一个指标X，X是一个百分数。现将实验对象分为实验组和对照组，对实验组进行干预，判断干预是否对X的提升有帮助",
+  "checks": [
+   "Specifies which charts to use to present the experiment's results.",
+   "Gives a statistical method for judging whether the intervention worked when individuals in both groups change in different directions.",
+   "Addresses how to handle outliers that distort the group average."
+  ],
+  "source": "bcfc38ada54d0a4aa578f4b8f3a5fec3"
+ },
+ {
+  "id": "human-40",
+  "kind": "human",
+  "area": "plan",
+  "lang": "Chinese",
+  "prompt": "我是某个省的高速公路运营公司规划部人员，我要为该省构建一个高速公路会员制体系，帮我写一篇高速公路会员制体系实施方案",
+  "checks": [
+   "Sets out in detail how members earn points and how they redeem them.",
+   "Builds the membership scheme on the operator's actual assets, such as its road network, parking lots, convenience stores, idle station land and advertising, gathering this information if it has not been given.",
+   "Makes use of existing digital infrastructure, such as gantry systems, video monitoring and the traffic information service platform, in the scheme."
+  ],
+  "source": "0266b0746832b52b2c906dfca66b7fce"
+ },
+ {
+  "id": "human-41",
+  "kind": "human",
+  "area": "system",
+  "lang": "English",
+  "prompt": "I have an angular, asp.net mvc core website, domain name is mmm.com, when i enter in the browser mmm.com it works but it gives me a timeout when i enter www.mmm.com, why?",
+  "checks": [
+   "Checks for an existing DNS record for the www host and says whether to keep, change or replace it before adding a new one.",
+   "Covers whether the www problem can be handled in the application's web server configuration, not only in DNS, with working configuration if so."
+  ],
+  "source": "6a63560ec4095cd18a78c5d5fe229dbc"
+ },
+ {
+  "id": "human-42",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "使用BTree重建本地文件系统，便于查询",
+  "checks": [
+   "Delivers the implementation in C++.",
+   "Scans a real local directory and loads its files and folders into the B-tree.",
+   "Persists the B-tree index to a SQLite database so it survives beyond memory."
+  ],
+  "source": "217c6b0e74f247bc8b5861794234b0d1"
+ },
+ {
+  "id": "human-43",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "java code to implement a basic https server",
+  "checks": [
+   "Makes the server ready for real deployment, with build, configuration and run steps beyond a code snippet.",
+   "Serves a static HTML page from a specified local directory to visitors.",
+   "Offers a lightweight setup suited to simple testing of a small server."
+  ],
+  "source": "3e57d69104299d1a51a6c83128bd6526"
+ },
+ {
+  "id": "human-44",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "i got an app in typescript that when press the buttons ave it sends and axios post and wait the result, it works.\n\nI need to test it using react testing library but with a failed error\n\nim trying \nthrow new Error() on a mockImplementation\n\n",
+  "checks": [
+   "The failure-path test should explicitly assert that the mocked rejecting call was actually invoked.",
+   "Mocking should work when requests go through a service class implementing an interface and returning a Promise, rather than by mocking the HTTP library module."
+  ],
+  "source": "473b3299112d6a5a1f93c19bc5c08034"
+ },
+ {
+  "id": "human-45",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "使用Qt Installer Framework 制作安装包，其中需要自定义一个页面，页面记录一个机构名称信息，给出相应的脚本",
+  "checks": [
+   "Shows the directory structure of the required script files and the commands to build the installer.",
+   "Targets Windows, not Linux, in its paths, commands and tooling.",
+   "Gives the full contents of every file, clearly matched to its filename and location, so the installer can be tested directly."
+  ],
+  "source": "55433c548d716198003a03524a8b8f20"
+ },
+ {
+  "id": "human-46",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "I get the photo from boto3, next this photo will be insert to excel file with new column of dataframe in pandas, can you help me to get the code",
+  "checks": [
+   "Handles multiple images by iterating over a list of object keys held in the dataframe and adding them in a new column.",
+   "Embeds the actual pictures visibly in the Excel file, not raw image data or image objects stored as cell values.",
+   "Makes clear where the output is saved and whether it creates a new workbook."
+  ],
+  "source": "395c880cd38384ccc2870f6f1999663d"
+ },
+ {
+  "id": "human-47",
+  "kind": "human",
+  "area": "system",
+  "lang": "Chinese",
+  "prompt": "在 Azure Pipelines 的 YAML 文件中，使用代码来打包 maui iOS 项目并先执行 clean 操作",
+  "checks": [
+   "Explains whether the pipeline steps can target a solution file instead of a single project file.",
+   "Chooses the appropriate clean command for .NET 6 and explains the choice between dotnet clean and dotnet msbuild.",
+   "Restores for the matching target framework and iOS runtime identifier so that cleaning does not fail on a missing assets target."
+  ],
+  "source": "9f86c2b81cb5c7a3eda93d9bd66aaf31"
+ },
+ {
+  "id": "human-48",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "写一遍软件测试专员的月度工作小结，不少于400字",
+  "checks": [
+   "The work summary should include a candid reflection on personal shortcomings, with a concrete improvement plan for the next period.",
+   "The work summary should offer suggestions to the department and the company from the role's point of view."
+  ],
+  "source": "96850a2853c611d853aae234731e067e"
+ },
+ {
+  "id": "human-49",
+  "kind": "human",
+  "area": "architecture",
+  "lang": "Chinese",
+  "prompt": "什么数据库可以存储树结构",
+  "checks": [
+   "Supports retrieving all leaf descendants, and their stored data, under any node identified by a partial path prefix.",
+   "Supports inserting data by its full path, creating missing intermediate nodes and reusing existing ones without duplicates.",
+   "Shows how to integrate the chosen database into a Spring Boot application, with working examples.",
+   "Assesses whether the recommended database is the most efficient option for this access pattern, compared with alternatives."
+  ],
+  "source": "614b877245d6a71adedaff0a5744af3d"
+ },
+ {
+  "id": "human-50",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "介绍下手机移动处理器的市场需求，需要一些真实数据或者表格",
+  "checks": [
+   "Covers the current state of the mobile processor industry alongside market demand.",
+   "Provides a heading outline that can be used to write up the industry's current state and market demand.",
+   "Analyses how market share is being redistributed as low- and mid-range smartphones spread."
+  ],
+  "source": "d17c775c3b133d359e8c583c115eec6c"
+ },
+ {
+  "id": "human-51",
+  "kind": "human",
+  "area": "document",
+  "lang": "English",
+  "prompt": "can you write an a cademical concept for a sculpture proposal on archeological data ",
+  "checks": [
+   "Frames the sculpture around data as a relic, considering what will count as a relic in the future.",
+   "Addresses the physical infrastructure behind data, such as servers and data centres.",
+   "Fits the concept to the intended physical form of the work, a sculptural fountain."
+  ],
+  "source": "262a984c8934fb993e16ac7a80f77f29"
+ },
+ {
+  "id": "human-52",
+  "kind": "human",
+  "area": "software",
+  "lang": "Chinese",
+  "prompt": "dwc_ssi其中eeprom模式的代码",
+  "checks": [
+   "Targets the user's specific device and hardware rather than giving generic controller code",
+   "Shows how to configure the register field that sets the number of data frames received continuously",
+   "Delivers the EEPROM-mode code in C",
+   "Uses the SPI interface protocol for the EEPROM access"
+  ],
+  "source": "cc54053dbd288d03291795f9be01198a"
+ },
+ {
+  "id": "human-53",
+  "kind": "human",
+  "area": "analysis",
+  "lang": "English",
+  "prompt": "Read this in twitter \"Large, long lived distributed systems often *cannot* be restarted. Change over time has created hidden, circular dependencies. The system cannot bootstrap, because it never has.\". Analyze and comment on this.",
+  "checks": [
+   "States what the system's interdependent components are in concrete architectural terms, such as whether they are microservices",
+   "Explains why services meant to be independent can still fail to restart, distinguishing this from requests failing when a dependency is down",
+   "Gives concrete examples of dependencies that prevent a service from being restarted on its own"
+  ],
+  "source": "d9e2ec48cc2de722ecb05377c36cec8a"
+ },
+ {
+  "id": "human-54",
+  "kind": "human",
+  "area": "system",
+  "lang": "Chinese",
+  "prompt": "帮我生成一个可以让用户边输入，边提示的html，提示数据连后台数据库",
+  "checks": [
+   "Suggestions must search across several related business tables of a transport management system, such as orders, customers, vehicles, drivers and suppliers.",
+   "Performance is the top priority, so the suggestion lookup needs a design that responds quickly.",
+   "Matching must work on partial input, including when a cache such as Redis is used for lookups.",
+   "The backend should be provided as concrete Spring Boot code."
+  ],
+  "source": "26e6cd6f8c86659c3e511d1c2848feda"
+ },
+ {
+  "id": "human-55",
+  "kind": "human",
+  "area": "system",
+  "lang": "Chinese",
+  "prompt": "我想实现一个高性能的边输入边提示的系统，请帮我进行设计",
+  "checks": [
+   "The implementation should use Vue for the frontend and Spring Boot for the backend.",
+   "The deliverable should be a complete system that runs as provided, not only a design or fragments."
+  ],
+  "source": "84cd2b5633413b645a78c21b59f0ea9c"
+ },
+ {
+  "id": "human-56",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Hey there, I want to build a SFTP server and a webserver that me allows to change SFTP settings, adding new users and see incoming files to it with using Javascript Bun. If you want to ask questions or have any idea, you can ask me",
+  "checks": [
+   "Runs on Linux as the target operating system",
+   "Implements the servers from scratch instead of relying on existing server solutions",
+   "Web interface supports deleting and modifying SFTP user accounts, not only adding them",
+   "Provides role-based access control or permission management for SFTP users"
+  ],
+  "source": "ec7fbe539667d76d3514167b30c0f295"
+ },
+ {
+  "id": "human-57",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "i need to create a java console app that will create a template project that will have specific folder structure, config, pom. I created the app in intellij now what?",
+  "checks": [
+   "Guides a beginner through building the app one small step at a time from a newly created IDE project",
+   "Generated project includes separate source folders for main code and tests",
+   "Explains basic project layout concepts, such as what each folder is for and how folders differ from files"
+  ],
+  "source": "7900b101b89521fbef5f58fa76a56eb7"
+ },
+ {
+  "id": "human-58",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "Write a batch script which uploads a file to a server via winscp",
+  "checks": [
+   "Checks that WinSCP is installed before attempting the upload",
+   "Can use an existing saved WinSCP session configuration for the connection",
+   "Uploads a local file under the same name into a specified remote directory",
+   "Shows visible output or errors instead of exiting silently, so failures can be diagnosed"
+  ],
+  "source": "c0de9a22cacc2a48fd2341e82d3b0f96"
+ },
+ {
+  "id": "human-59",
+  "kind": "human",
+  "area": "software",
+  "lang": "English",
+  "prompt": "write python3 code for knowledge distillation for object detection?",
+  "checks": [
+   "Implements the distillation code in PyTorch specifically",
+   "Includes an adaptation layer so student feature maps match the teacher's for feature-level distillation"
+  ],
+  "source": "6d2bc43f2266a966dbe0c76ccdb7a13e"
+ },
+ {
+  "id": "human-60",
+  "kind": "human",
+  "area": "document",
+  "lang": "Chinese",
+  "prompt": "一个项目，是配套小学阶段使用的纸质教材 开发视频教学课程。对项目投资回报分析，1000字",
+  "checks": [
+   "Includes a break-even analysis of the project alongside the return on investment figures",
+   "Covers the project's social benefits, not only its financial return",
+   "Gives recommendations on how to implement the project, supporting the investment case"
+  ],
+  "source": "0f398906e0294b4e506602590aea5499"
+ }
+]
