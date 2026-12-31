@@ -184,7 +184,7 @@
   .bench table { margin: 6px 0 12px; font-variant-numeric: tabular-nums; } .bench th { text-align: right; font-size: 13px; padding: 4px 6px; } .bench th:first-child, .bench td:first-child { text-align: left; } .bench td { text-align: right; }
   .bench summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 6px 0; } .bench ul { margin: 4px 0 10px; padding-left: 20px; }
   @media (max-width: 640px) { .bench-row { grid-template-columns: 1fr; } }
-  .compare { margin-bottom: 20px; } .compare h2 { font-size: 18px; } .compare table { font-variant-numeric: tabular-nums; margin-bottom: 10px; } .compare th, .compare td { text-align: right; padding: 6px; white-space: nowrap; } .compare th { font-size: 13px; color: var(--muted); } .compare th:first-child, .compare td:first-child { text-align: left; white-space: normal; width: 100%; } .compare .up { color: var(--ok); font-weight: 700; } .compare .down { color: var(--bad); font-weight: 700; } .compare p.hint:last-child { margin: 0; }
+  .bench .compare th, .bench .compare td { white-space: nowrap; } .bench .compare td:first-child { white-space: normal; width: 100%; } .compare .up { color: var(--ok); font-weight: 700; } .compare .down { color: var(--bad); font-weight: 700; }
   .traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0 16px; }
   .trait { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .trait.now { border: 2px solid var(--accent); padding: 13px; }
   .trait h3, .bench .trait h3 { margin: 0 0 8px; font-size: 20px; } .trait h3 span { font-size: 12.5px; color: var(--accent); } .trait p { margin: 0; } .trait p.weak { margin-top: 12px; }
@@ -198,9 +198,9 @@
 <header>
   <div class="brand"><h1>TrainedByChase</h1><span class="meta" id="meta"></span></div>
   <nav id="main-nav">
-    <button data-tab="benchmark">Benchmark</button>
+    <button data-tab="benchmark" class="on">Benchmark</button>
     <button data-tab="rule">Rule</button>
-    <button data-tab="active" class="on">Active skills</button>
+    <button data-tab="active">Active skills</button>
     <button data-tab="connect">Connect MCP</button>
   </nav>
 </header>
@@ -249,6 +249,12 @@ const traits = (a) => {
 const traitCards = (a) => `<div class="traits">${traits(a).map((t, i) => `<div class="trait${i ? "" : " now"}"><h3>v${t.version}${i ? "" : " <span>in use</span>"}</h3><p class="hint">Best at</p>`
   + (t.best.length ? `<ul>${t.best.map(([key, name]) => `<li><span>${name}</span><b>${ten(t.scores[key])}</b></li>`).join("")}</ul>` : `<p>No test where it leads</p>`)
   + (t.weak.length ? `<p class="hint weak">Below no MCP: ${t.weak.map(([key, name]) => `${name} ${ten(t.scores[key])} (${ten(t.plain[key])})`).join(", ")}</p>` : "") + "</div>").join("")}</div>`;
+const scoreTable = (a) => {
+  const plain = a.scores.find((s) => !s.version), shown = [plain, ...a.scores.filter((s) => s.version).reverse()];
+  const line = ([key, name]) => `<tr><td>${name}</td>${shown.map((s) => `<td class="${s[key] > plain[key] ? "up" : s[key] < plain[key] ? "down" : ""}">${ten(s[key])}</td>`).join("")}</tr>`;
+  return `<table class="compare"><thead><tr><th>Test</th>${shown.map((s) => `<th>${armName(s.version)}</th>`).join("")}</tr></thead><tbody>${TESTS.map(line).join("")}</tbody></table>`
+    + `<p class="hint">Green is above no MCP, red is below. In the last five rows one check moves a score by 0.3, so small gaps there can be chance.</p>`;
+};
 const benchBlock = () => {
   const b = data.bench;
   if (!b?.ais.length) return "";
@@ -258,9 +264,9 @@ const benchBlock = () => {
   return `<section class="card bench" aria-label="Benchmark"><h2>What each version is best at</h2>`
     + `<p class="hint">Every AI took the same tasks: once without this MCP, and once with each version. Scores are out of 10.</p>`
     + `<div class="sk-pills" role="toolbar" aria-label="AI">${b.ais.map((x) => `<button data-bench="${esc(x.ai)}" aria-pressed="${x === a}" class="${x === a ? "on" : ""}">${esc(AI_NAMES[x.ai] || x.ai)}</button>`).join("")}</div>`
-    + traitCards(a)
+    + traitCards(a) + scoreTable(a)
     + `<h3>What is new in v${change.version}</h3><ul>${change.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
-    + TESTS.map(row).join("")
+    + `<details><summary>Chart for each test</summary>${TESTS.map(row).join("")}</details>`
     + `<details><summary>Earlier versions</summary>${b.changes.filter((c) => c.version < change.version).reverse().map((c) => `<b>v${c.version}</b><ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details>`
     + `<h3>How it was tested</h3><table class="models"><tr><th>AI</th><th>Model</th><th>Thinking</th><th>Tasks</th></tr>${b.ais.map((x) => `<tr><td>${esc(AI_NAMES[x.ai] || x.ai)}</td><td>${esc(x.model)}</td><td>${esc(x.thinking)}</td><td>${x.tasks} × ${x.scores.length}</td></tr>`).join("")}</table>`
     + `<p class="hint">${esc(b.day)}. The new version was written on other tasks and saw these only in the final exam. "Best at" means the top score among the versions shown and above no MCP; ties count for both. `
@@ -268,22 +274,11 @@ const benchBlock = () => {
     + `Programs do the grading; Claude Sonnet grades gaps and quality without knowing the version, and ${esc(a.reader)} reads the handoff notes. Qwen4 35B, a small local model, took only the quality tasks and gained nothing: 49 plain, 48 with v4, 46 with v6. Left out, because every version and the plain AI got nearly full marks: contest programming, and finishing all wishes from a long chat.</p></section>`;
 };
 
-const compareBlock = () => {
-  const a = data.bench?.ais[0], plain = a?.scores.find((s) => !s.version);
-  if (!plain || a.scores.length < 2) return "";
-  const shown = [plain, ...a.scores.filter((s) => s.version).reverse()];
-  const line = ([key, name]) => `<tr><td>${name}</td>${shown.map((s) => `<td class="${s[key] > plain[key] ? "up" : s[key] < plain[key] ? "down" : ""}">${ten(s[key])}</td>`).join("")}</tr>`;
-  return `<section class="card compare" aria-label="What each version is best at"><h2>What each version is best at</h2>`
-    + `<p class="hint">${esc(AI_NAMES[a.ai] || a.ai)} (${esc(a.model)}) took the same ${a.tasks} tasks each time. Scores are out of 10.</p>` + traitCards(a)
-    + `<table><thead><tr><th>Test</th>${shown.map((s) => `<th>${armName(s.version)}</th>`).join("")}</tr></thead><tbody>${TESTS.map(line).join("")}</tbody></table>`
-    + `<p class="hint">Green is above no MCP, red is below. In the last five rows one check moves a score by 0.3, so small gaps there can be chance. <a href="#benchmark">How it was tested</a></p></section>`;
-};
-
 const PAGES = {
   active: () => {
     const uses = ["All", ...new Set(data.skills.map(useOf))];
     const count = (u) => (u === "All" ? data.skills.length : data.skills.filter((s) => useOf(s) === u).length);
-    return compareBlock() + `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
+    return `<p class="hint">A connected AI loads a skill only when the task fits its when-to-use line. Open a card to read it.</p><div class="sk-bar"><div class="sk-pills" role="toolbar" aria-label="Categories">`
       + uses.map((u) => `<button data-use="${esc(u)}" class="${u === filter ? "on" : ""}">${u === "All" ? "" : "#"}${esc(u)}<small>${count(u)}</small></button>`).join("")
       + `</div><input type="search" id="q" value="${esc(query)}" placeholder="Search name, summary, when-to-use" aria-label="Search skills"></div><div class="bento" id="cards">${cards()}</div>`;
   },
@@ -295,7 +290,7 @@ const PAGES = {
     + `<div class="card connect"><h2>Versions</h2><p class="hint">The plain address always gives the current version (v${data.current}). Add /v and a number to stay on one version.</p>${data.versions.map((n) => `<p>v${n}${n === data.current ? " · current" : n > data.current ? " · preview" : ""}</p>${copyBox(`${location.origin}/v${n}`)}`).join("")}</div>`,
 };
 
-const tab = () => (location.hash.slice(1) in PAGES ? location.hash.slice(1) : "active");
+const tab = () => (location.hash.slice(1) in PAGES ? location.hash.slice(1) : "benchmark");
 async function show() {
   const m = /^#skill\/(.+)$/.exec(location.hash);
   for (const b of document.querySelectorAll("[data-tab]")) b.classList.toggle("on", b.dataset.tab === (m ? "active" : tab()));

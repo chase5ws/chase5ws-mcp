@@ -87,7 +87,8 @@ test("the first page shows what each version is best at, out of 10, without a co
   }
   assert.equal(ten(88), "8.8");
   assert.ok(!html.includes("smart") && !html.includes("Overall"));
-  assert.ok(html.includes("return compareBlock() + "));
+  assert.ok(html.includes("traitCards(a) + scoreTable(a)"));
+  assert.ok(html.includes('location.hash.slice(1) : "benchmark")'));
 });
 
 test("the Benchmark tab compares at most the newest three versions with real results", async () => {
