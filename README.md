@@ -1,4 +1,4 @@
-# TrainedByChase · ver 12
+# TrainedByChase · ver 14
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.png"><img src="assets/brand/logo.png" width="128" alt="TrainedByChase logo"></picture></p>
 
