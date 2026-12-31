@@ -22,10 +22,19 @@ const PAGE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-s
 export const health = createHealth();
 
 const BENCH = path.join(ROOT, "bench");
+const SHOWN = 3;
+export function bestVersions(scores) {
+  const tried = scores.filter((s) => s.version).sort((a, b) => b.smart - a.smart || b.version - a.version).slice(0, SHOWN);
+  return [...scores.filter((s) => !s.version), ...tried.sort((a, b) => a.version - b.version)];
+}
 const readBench = (name) => JSON.parse(fs.readFileSync(path.join(BENCH, name), "utf8"));
+const siteBench = () => {
+  const results = readBench("results.json");
+  return { ...results, ais: results.ais.map((a) => ({ ...a, scores: bestVersions(a.scores) })), changes: readBench("changes.json") };
+};
 
 export const siteData = (base) => ({
-  bench: { ...readBench("results.json"), changes: readBench("changes.json") },
+  bench: siteBench(),
   version: VERSION, content: activeVersion(), current: currentVersion(), versions: versions(), url: base, rules: authorRules(),
   skills: sharedSkills().map(({ id, name, use, when, what, description }) => ({ id, name, use, when, what: what || description || "" })),
 });

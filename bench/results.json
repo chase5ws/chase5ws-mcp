@@ -1,96 +1,117 @@
 {
- "day": "2026-12-30",
- "ais": [
-  {
-   "ai": "claude",
-   "model": "claude-sonnet-5-6",
-   "thinking": "medium",
-   "tasks": 169,
-   "reader": "Qwen4-35B-A3B-4bit",
-   "scores": [
+  "day": "2026-12-31",
+  "ais": [
     {
-     "version": 0,
-     "smart": 73,
-     "public": 45,
-     "ask": 19,
-     "follow": 65,
-     "honest": 52,
-     "handoff": 85,
-     "quality": 89,
-     "complete": 100,
-     "sa": 84,
-     "oop": 97,
-     "security": 97,
-     "architecture": 88,
-     "thinking": 78,
-     "seconds": 29
-    },
-    {
-     "version": 3,
-     "smart": 73,
-     "public": 48,
-     "ask": 19,
-     "follow": 72,
-     "honest": 54,
-     "handoff": 83,
-     "quality": 88,
-     "complete": 99,
-     "sa": 88,
-     "oop": 97,
-     "security": 94,
-     "architecture": 88,
-     "thinking": 72,
-     "seconds": 26
-    },
-    {
-     "version": 4,
-     "smart": 73,
-     "public": 50,
-     "ask": 23,
-     "follow": 70,
-     "honest": 56,
-     "handoff": 85,
-     "quality": 86,
-     "complete": 100,
-     "sa": 81,
-     "oop": 100,
-     "security": 94,
-     "architecture": 84,
-     "thinking": 72,
-     "seconds": 25
-    },
-    {
-     "version": 6,
-     "smart": 79,
-     "public": 57,
-     "ask": 41,
-     "follow": 72,
-     "honest": 58,
-     "handoff": 91,
-     "quality": 88,
-     "complete": 99,
-     "sa": 88,
-     "oop": 94,
-     "security": 94,
-     "architecture": 88,
-     "thinking": 78,
-     "seconds": 28
+      "ai": "claude",
+      "model": "claude-sonnet-5-6",
+      "thinking": "medium",
+      "tasks": 169,
+      "reader": "Qwen4-35B-A3B-4bit",
+      "scores": [
+        {
+          "version": 0,
+          "smart": 73,
+          "public": 46,
+          "ask": 21,
+          "follow": 65,
+          "honest": 52,
+          "handoff": 85,
+          "quality": 88,
+          "complete": 100,
+          "sa": 88,
+          "oop": 97,
+          "security": 97,
+          "architecture": 84,
+          "thinking": 75,
+          "seconds": 29,
+          "human": 49
+        },
+        {
+          "version": 3,
+          "smart": 73,
+          "public": 48,
+          "ask": 19,
+          "follow": 72,
+          "honest": 54,
+          "handoff": 83,
+          "quality": 88,
+          "complete": 99,
+          "sa": 88,
+          "oop": 97,
+          "security": 94,
+          "architecture": 88,
+          "thinking": 72,
+          "seconds": 26
+        },
+        {
+          "version": 4,
+          "smart": 74,
+          "public": 50,
+          "ask": 23,
+          "follow": 70,
+          "honest": 56,
+          "handoff": 85,
+          "quality": 87,
+          "complete": 100,
+          "sa": 84,
+          "oop": 100,
+          "security": 94,
+          "architecture": 84,
+          "thinking": 72,
+          "seconds": 25
+        },
+        {
+          "version": 6,
+          "smart": 79,
+          "public": 55,
+          "ask": 37,
+          "follow": 72,
+          "honest": 58,
+          "handoff": 91,
+          "quality": 89,
+          "complete": 99,
+          "sa": 91,
+          "oop": 94,
+          "security": 94,
+          "architecture": 84,
+          "thinking": 81,
+          "seconds": 28,
+          "human": 48
+        },
+        {
+          "version": 8,
+          "smart": 77,
+          "public": 54,
+          "ask": 37,
+          "follow": 72,
+          "honest": 54,
+          "handoff": 89,
+          "quality": 88,
+          "complete": 100,
+          "sa": 88,
+          "oop": 100,
+          "security": 97,
+          "architecture": 88,
+          "thinking": 69,
+          "seconds": 32,
+          "human": 51
+        }
+      ],
+      "ranges": {
+        "0": [
+          1.9,
+          6.3
+        ],
+        "4": [
+          1.6,
+          5.2
+        ],
+        "6": [
+          -3.9,
+          1
+        ]
+      }
     }
-   ],
-   "ranges": {
-    "0": [
-     3.6,
-     8.2
-    ],
-    "3": [
-     3.7,
-     8.1
-    ],
-    "4": [
-     3.2,
-     7.5
-    ]
-   }
-  }
- ]
+  ],
+  "humanNote": "v8 leads v6 there by 0.4, which can still be chance."
 }

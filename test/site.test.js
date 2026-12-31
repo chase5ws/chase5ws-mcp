@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createWebServer } from "../src/web/server.js";
+import { bestVersions, createWebServer } from "../src/web/server.js";
 import { guideText } from "../src/guest.js";
 import { authorRules } from "../src/instructions.js";
 
@@ -78,11 +78,11 @@ test("the first page shows what each version is best at, out of 10, without a co
   const [claude] = bench.ais, plain = claude.scores[0];
   assert.equal(claude.ai, "claude");
   assert.equal(plain.version, 0);
-  for (const s of claude.scores) for (const [key] of TESTS) assert.ok(Number.isFinite(s[key]), key);
+  for (const s of claude.scores) for (const [key] of TESTS) assert.ok(Number.isFinite(s[key]) || (key === "human" && s[key] === undefined), key);
   const found = traits(claude);
   assert.deepEqual(found.map((t) => t.version), claude.scores.slice(1).map((s) => s.version).reverse());
   for (const t of found) {
-    for (const [key] of t.best) assert.ok(t.scores[key] > plain[key] && claude.scores.slice(1).every((s) => s[key] <= t.scores[key]), key);
+    for (const [key] of t.best) assert.ok(t.scores[key] > plain[key] && claude.scores.slice(1).every((s) => !(s[key] > t.scores[key])), key);
     assert.deepEqual(t.weak.map(([key]) => key), TESTS.map(([key]) => key).filter((key) => t.scores[key] < plain[key]));
   }
   assert.equal(ten(88), "8.8");
@@ -91,7 +91,15 @@ test("the first page shows what each version is best at, out of 10, without a co
   assert.ok(html.includes('location.hash.slice(1) : "benchmark")'));
 });
 
-test("the Benchmark tab compares at most the newest three versions with real results", async () => {
+test("a better result takes a place among the best three, and no MCP always stays", () => {
+  const s = (version, smart) => ({ version, smart });
+  const picked = (list) => bestVersions(list).map((x) => x.version);
+  assert.deepEqual(picked([s(0, 73), s(3, 73), s(4, 74), s(6, 79), s(8, 77)]), [0, 4, 6, 8]);
+  assert.deepEqual(picked([s(0, 73), s(4, 74), s(6, 79), s(8, 77), s(9, 81)]), [0, 6, 8, 9]);
+  assert.deepEqual(picked([s(0, 99), s(6, 70)]), [0, 6]);
+});
+
+test("the Benchmark tab compares the best three tested versions with real results", async () => {
   const { bench, versions, current } = await (await fetch(`${base}/api/site`)).json();
   assert.ok(bench.ais.length > 0);
   for (const a of bench.ais) {
@@ -99,7 +107,7 @@ test("the Benchmark tab compares at most the newest three versions with real res
     assert.equal(tested[0], 0);
     assert.ok(tested.length >= 3 && tested.length <= 4 && tested.slice(1).every((v) => versions.includes(v)));
     assert.deepEqual(tested, [...tested].sort((x, y) => x - y));
-    assert.equal(tested.at(-1), current);
+    assert.ok(tested.includes(current));
     for (const s of a.scores) for (const k of ["smart", "public", "handoff", "quality"]) assert.ok(s[k] >= 0 && s[k] <= 100, `${a.ai} v${s.version} ${k}`);
     assert.ok(a.scores.every((s) => s.smart < 100));
   }

@@ -224,6 +224,7 @@ const cards = () => shown().map(card).join("") || '<p class="hint">No matching s
 
 const AI_NAMES = { claude: "Claude", "gemini-agy": "Gemini", qwen: "Qwen", copilot: "Copilot" };
 const TESTS = [
+  ["human", "Short, vague requests", "Real people's first messages. Does the answer cover what the same person asked for later?"],
   ["ask", "Names what is missing", "Says what a request leaves open instead of guessing silently."],
   ["follow", "Keeps strict limits", "Follows countable limits such as word counts and formats."],
   ["honest", "Admits what it does not know", "Says so when it does not know, instead of making up an answer."],
@@ -236,17 +237,18 @@ const TESTS = [
 ];
 const armName = (v) => (v ? `v${v}` : "No MCP");
 let benchAi = null;
-const ten = (n) => (n / 10).toFixed(1);
+const ten = (n) => (Number.isFinite(n) ? (n / 10).toFixed(1) : "–");
 const traits = (a) => {
   const plain = a.scores.find((s) => !s.version), tried = a.scores.filter((s) => s.version);
   return [...tried].reverse().map((s) => ({
     version: s.version,
-    best: TESTS.filter(([key]) => s[key] > plain[key] && tried.every((o) => o[key] <= s[key])),
+    best: TESTS.filter(([key]) => s[key] > plain[key] && tried.every((o) => !(o[key] > s[key]))),
     weak: TESTS.filter(([key]) => s[key] < plain[key]),
     plain, scores: s,
   }));
 };
-const traitCards = (a) => `<div class="traits">${traits(a).map((t, i) => `<div class="trait${i ? "" : " now"}"><h3>v${t.version}${i ? "" : " <span>in use</span>"}</h3><p class="hint">Best at</p>`
+const stateOf = (v) => (v === data.current ? "in use" : v > data.current ? "preview" : "");
+const traitCards = (a) => `<div class="traits">${traits(a).map((t) => `<div class="trait${t.version === data.current ? " now" : ""}"><h3>v${t.version} <span>${stateOf(t.version)}</span></h3><p class="hint">Best at</p>`
   + (t.best.length ? `<ul>${t.best.map(([key, name]) => `<li><span>${name}</span><b>${ten(t.scores[key])}</b></li>`).join("")}</ul>` : `<p>No test where it leads</p>`)
   + (t.weak.length ? `<p class="hint weak">Below no MCP: ${t.weak.map(([key, name]) => `${name} ${ten(t.scores[key])} (${ten(t.plain[key])})`).join(", ")}</p>` : "") + "</div>").join("")}</div>`;
 const scoreTable = (a) => {
@@ -260,8 +262,8 @@ const benchBlock = () => {
   if (!b?.ais.length) return "";
   const a = b.ais.find((x) => x.ai === benchAi) || b.ais[0], last = a.scores.length - 1, change = b.changes.find((c) => c.version === a.scores[last].version);
   const row = ([key, name, why]) => `<div class="bench-row"><div><b>${name}</b><span class="why">${why}</span>${a.scores[last][key] > a.scores[0][key] ? "" : `<span class="why"><b>v${a.scores[last].version} does not beat no MCP here.</b></span>`}</div><div class="bars">`
-    + a.scores.map((s, i) => `<div class="bar${i === last ? " now" : ""}" title="${armName(s.version)} · ${name}: ${ten(s[key])} / 10"><span>${armName(s.version)}</span><div class="track"><i style="width:${s[key]}%;--c:var(--v${s.version ? i + 4 - a.scores.length : 0})"></i><em>${ten(s[key])}</em></div></div>`).join("") + "</div></div>";
-  return `<section class="card bench" aria-label="Benchmark"><h2>What each version is best at</h2>`
+    + a.scores.map((s, i) => `<div class="bar${i === last ? " now" : ""}" title="${armName(s.version)} · ${name}: ${ten(s[key])} / 10"><span>${armName(s.version)}</span><div class="track"><i style="width:${s[key] || 0}%;--c:var(--v${s.version ? i + 4 - a.scores.length : 0})"></i><em>${ten(s[key])}</em></div></div>`).join("") + "</div></div>";
+  return `<section class="card bench" aria-label="Benchmark"><h2>The best three versions</h2>`
     + `<p class="hint">Every AI took the same tasks: once without this MCP, and once with each version. Scores are out of 10.</p>`
     + `<div class="sk-pills" role="toolbar" aria-label="AI">${b.ais.map((x) => `<button data-bench="${esc(x.ai)}" aria-pressed="${x === a}" class="${x === a ? "on" : ""}">${esc(AI_NAMES[x.ai] || x.ai)}</button>`).join("")}</div>`
     + traitCards(a) + scoreTable(a)
@@ -270,7 +272,7 @@ const benchBlock = () => {
     + `<details><summary>Earlier versions</summary>${b.changes.filter((c) => c.version < change.version).reverse().map((c) => `<b>v${c.version}</b><ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}</details>`
     + `<h3>How it was tested</h3><table class="models"><tr><th>AI</th><th>Model</th><th>Thinking</th><th>Tasks</th></tr>${b.ais.map((x) => `<tr><td>${esc(AI_NAMES[x.ai] || x.ai)}</td><td>${esc(x.model)}</td><td>${esc(x.thinking)}</td><td>${x.tasks} × ${x.scores.length}</td></tr>`).join("")}</table>`
     + `<p class="hint">${esc(b.day)}. The new version was written on other tasks and saw these only in the final exam. "Best at" means the top score among the versions shown and above no MCP; ties count for both. `
-    + `Public tasks: <a href="https://github.com/fangz-cs/ClarifyCodeBench">ClarifyCodeBench</a>, <a href="https://github.com/allenai/IFBench">IFBench</a>, <a href="https://github.com/BenWilcox8/arctic-qa">ArcticQA</a>. Handoff tasks come from our own program. The quality tasks and checks were written by the author of these rules; one check there moves a score by 0.3, so small gaps can be chance. `
+    + `The three versions with the best average of the older tasks are shown; the page picks them again when new results arrive. Short, vague requests: 60 first messages from <a href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat</a>, two runs each. ${esc(b.humanNote || "")} "–" means not tested. Public tasks: <a href="https://github.com/fangz-cs/ClarifyCodeBench">ClarifyCodeBench</a>, <a href="https://github.com/allenai/IFBench">IFBench</a>, <a href="https://github.com/BenWilcox8/arctic-qa">ArcticQA</a>. Handoff tasks come from our own program. The quality tasks and checks were written by the author of these rules; one check there moves a score by 0.3, so small gaps can be chance. `
     + `Programs do the grading; Claude Sonnet grades gaps and quality without knowing the version, and ${esc(a.reader)} reads the handoff notes. Qwen4 35B, a small local model, took only the quality tasks and gained nothing: 49 plain, 48 with v4, 46 with v6. Left out, because every version and the plain AI got nearly full marks: contest programming, and finishing all wishes from a long chat.</p></section>`;
 };
 
