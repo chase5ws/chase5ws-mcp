@@ -70,16 +70,23 @@ test("one address is slowed down after too many requests", async () => {
   assert.equal(codes.at(-1), 429);
 });
 
-test("the first page shows the score with and without this MCP, losses included", async () => {
+test("the first page shows what each version is best at, out of 10, without a combined score", async () => {
   const html = await (await fetch(base)).text();
   const { bench } = await (await fetch(`${base}/api/site`)).json();
-  const keys = [.../const COMPARED = (\[.*\]);/.exec(html)[1].matchAll(/\["([a-z]+)", /g)].map((m) => m[1]);
-  assert.deepEqual(keys, ["smart", "ask", "public", "follow", "honest", "handoff", "sa", "quality", "architecture", "thinking", "oop", "security"]);
-  const [claude] = bench.ais;
+  const block = html.slice(html.indexOf("const TESTS = ["), html.indexOf("const traitCards"));
+  const { TESTS, traits, ten } = new Function(`${block}; return { TESTS, traits, ten };`)();
+  const [claude] = bench.ais, plain = claude.scores[0];
   assert.equal(claude.ai, "claude");
-  assert.equal(claude.scores[0].version, 0);
-  assert.equal(claude.ranges[0].length, 2);
-  for (const s of [claude.scores[0], claude.scores.at(-1)]) for (const k of keys) assert.ok(Number.isFinite(s[k]), k);
+  assert.equal(plain.version, 0);
+  for (const s of claude.scores) for (const [key] of TESTS) assert.ok(Number.isFinite(s[key]), key);
+  const found = traits(claude);
+  assert.deepEqual(found.map((t) => t.version), claude.scores.slice(1).map((s) => s.version).reverse());
+  for (const t of found) {
+    for (const [key] of t.best) assert.ok(t.scores[key] > plain[key] && claude.scores.slice(1).every((s) => s[key] <= t.scores[key]), key);
+    assert.deepEqual(t.weak.map(([key]) => key), TESTS.map(([key]) => key).filter((key) => t.scores[key] < plain[key]));
+  }
+  assert.equal(ten(88), "8.8");
+  assert.ok(!html.includes("smart") && !html.includes("Overall"));
   assert.ok(html.includes("return compareBlock() + "));
 });
 
